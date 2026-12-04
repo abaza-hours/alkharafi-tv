@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -83,54 +84,42 @@ fun SimpleHome(
 
     Column(
         Modifier.fillMaxSize().background(Bg)
-            .padding(horizontal = if (portrait) 14.dp else 36.dp, vertical = if (portrait) 12.dp else 18.dp),
+            .padding(horizontal = if (portrait) 14.dp else 36.dp, vertical = if (portrait) 14.dp else 18.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.SpaceEvenly,
-            horizontalAlignment = Alignment.CenterHorizontally) {
-
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                if (version.isNotEmpty()) Text("الإصدار $version", color = Accent1, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    AppIcon(AIcon.Sparkle, Accent1, size = 22.dp)
-                    Text("الخرافي TV", color = Color.White, fontSize = if (portrait) 27.sp else 34.sp, fontWeight = FontWeight.ExtraBold)
+        // Header block sits at the top, the tiles take all the room that is left, the pills stay at the bottom:
+        // the empty space is shared out instead of sitting in two lumps (his note on the first render)
+        if (portrait) {
+            Column(Modifier.weight(1f).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                BrandBlock(version, portrait)
+                PlaylistLine(plName, lists.size)
+                ExpiryPill(acct)
+                Spacer(Modifier.height(2.dp))
+                Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    HomeTile(AIcon.Live, "البث المباشر", Modifier.weight(1f).fillMaxHeight()) { onLive() }
+                    HomeTile(AIcon.Play, "الأفلام", Modifier.weight(1f).fillMaxHeight()) { onMovies() }
                 }
+                Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    HomeTile(AIcon.Lists, "المسلسلات", Modifier.weight(1f).fillMaxHeight()) { onSeries() }
+                    HomeTile(AIcon.Music, "الراديو", Modifier.weight(1f).fillMaxHeight()) { openRadio() }
+                }
+                if (loading) Text("جارٍ التحميل …", color = Accent1, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
-
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                AppIcon(AIcon.Lists, Muted, size = 16.dp)
-                Text("قائمة التشغيل الحالية:", color = Muted, fontSize = 13.sp)
-                Text(
-                    if (plName.isBlank()) "—" else plName + (if (lists.size > 1) " +${lists.size - 1}" else ""),
-                    color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis
-                )
+        } else {
+            Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.SpaceEvenly,
+                horizontalAlignment = Alignment.CenterHorizontally) {
+                BrandBlock(version, portrait)
+                PlaylistLine(plName, lists.size)
+                ExpiryPill(acct)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    HomeTile(AIcon.Live, "البث المباشر", Modifier.weight(1f).height(190.dp)) { onLive() }
+                    HomeTile(AIcon.Play, "الأفلام", Modifier.weight(1f).height(190.dp)) { onMovies() }
+                    HomeTile(AIcon.Lists, "المسلسلات", Modifier.weight(1f).height(190.dp)) { onSeries() }
+                    HomeTile(AIcon.Music, "الراديو", Modifier.weight(1f).height(190.dp)) { openRadio() }
+                }
+                if (loading) Text("جارٍ التحميل …", color = Accent1, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
-
-            Row(
-                Modifier.clip(RoundedCornerShape(10.dp)).background(Surf2)
-                    .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(10.dp))
-                    .padding(horizontal = 16.dp, vertical = 8.dp),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)
-            ) {
-                AppIcon(AIcon.Pulse, if (acct?.active != false) Accent1 else DS.Danger, size = 15.dp)
-                Text(
-                    when {
-                        acct == null -> "جارٍ فحص الاشتراك …"
-                        !acct.active -> "الاشتراك غير نشط"
-                        acct.unlimited -> "نشط · بدون تاريخ انتهاء"
-                        else -> "ينتهي في " + HomeAccount.stamp(acct.expires)
-                    },
-                    color = if (acct?.active == false) DS.Danger else Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
-                )
-            }
-
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                HomeTile(AIcon.Live, "البث المباشر", Modifier.weight(1f), tileAspect) { onLive() }
-                HomeTile(AIcon.Play, "الأفلام", Modifier.weight(1f), tileAspect) { onMovies() }
-                HomeTile(AIcon.Lists, "المسلسلات", Modifier.weight(1f), tileAspect) { onSeries() }
-                HomeTile(AIcon.Music, "الراديو", Modifier.weight(1f), tileAspect) { openRadio() }
-            }
-            if (loading) Text("جارٍ التحميل …", color = Accent1, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
         }
 
         // Phone: two rows of pills so no label is cut; TV and tablet: the single row of the reference
@@ -175,15 +164,15 @@ private fun deviceLine(ctx: android.content.Context): String {
 }
 
 @Composable
-private fun HomeTile(icon: AIcon, label: String, modifier: Modifier = Modifier, aspect: Float = 1f, onClick: () -> Unit) {
+private fun HomeTile(icon: AIcon, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Column(
-        modifier.aspectRatio(aspect).clip(RoundedCornerShape(10.dp)).background(Surf)
-            .border(1.dp, Color(0x2EFFFFFF), RoundedCornerShape(10.dp)).clickable { onClick() },
+        modifier.clip(RoundedCornerShape(12.dp)).background(Surf)
+            .border(1.dp, Color(0x2EFFFFFF), RoundedCornerShape(12.dp)).clickable { onClick() },
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
     ) {
-        AppIcon(icon, Color.White, size = 42.dp)
+        AppIcon(icon, Color.White, size = 46.dp)
         Spacer(Modifier.height(12.dp))
-        Text(label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(label, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -221,5 +210,49 @@ object RadioCats {
             out.getOrPut(i.group) { ArrayList() }.add(i)
         }
         return out
+    }
+}
+
+@Composable
+private fun BrandBlock(version: String, portrait: Boolean) {
+    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        if (version.isNotEmpty()) Text("الإصدار $version", color = Accent1, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            AppIcon(AIcon.Sparkle, Accent1, size = 22.dp)
+            Text("الخرافي TV", color = Color.White, fontSize = if (portrait) 27.sp else 34.sp, fontWeight = FontWeight.ExtraBold)
+        }
+    }
+}
+
+@Composable
+private fun PlaylistLine(name: String, count: Int) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+        AppIcon(AIcon.Lists, Muted, size = 16.dp)
+        Text("قائمة التشغيل الحالية:", color = Muted, fontSize = 13.sp)
+        Text(
+            if (name.isBlank()) "—" else name + (if (count > 1) " +${count - 1}" else ""),
+            color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+private fun ExpiryPill(acct: AcctState?) {
+    Row(
+        Modifier.clip(RoundedCornerShape(10.dp)).background(Surf2)
+            .border(1.dp, Color(0x33FFFFFF), RoundedCornerShape(10.dp))
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)
+    ) {
+        AppIcon(AIcon.Pulse, if (acct?.active != false) Accent1 else DS.Danger, size = 15.dp)
+        Text(
+            when {
+                acct == null -> "جارٍ فحص الاشتراك …"
+                !acct.active -> "الاشتراك غير نشط"
+                acct.unlimited -> "نشط · بدون تاريخ انتهاء"
+                else -> "ينتهي في " + HomeAccount.stamp(acct.expires)
+            },
+            color = if (acct?.active == false) DS.Danger else Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
+        )
     }
 }
