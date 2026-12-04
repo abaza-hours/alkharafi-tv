@@ -214,7 +214,14 @@ fun Field(
     val kb = LocalSoftwareKeyboardController.current
     LaunchedEffect(editing) {
         if (editing) {
-            runCatching { textReq.requestFocus() }
+            // The inner field only becomes enabled (focusable) after this recomposition, so the first requestFocus can
+            // fail silently. A tap then opened nothing until the second tap. Retry until the field really holds focus.
+            var tries = 0
+            while (!hadFocus && tries < 15) {
+                runCatching { textReq.requestFocus() }
+                delay(40)
+                tries++
+            }
             kb?.show()
         } else if (returnToBox) {
             returnToBox = false
