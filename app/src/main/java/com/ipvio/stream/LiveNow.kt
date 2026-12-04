@@ -176,7 +176,7 @@ fun LivePreviewCard(ch: Item?, modifier: Modifier = Modifier, onClick: (() -> Un
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dpx(7))
             ) {
                 AppIcon(AIcon.Play, Color.White, size = dpx(14))
-                Text("معاينة", color = Color.White, fontSize = spx(13), fontWeight = FontWeight.SemiBold)
+                Text(T("معاينة", "Preview"), color = Color.White, fontSize = spx(13), fontWeight = FontWeight.SemiBold)
             }
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dpx(10))) {

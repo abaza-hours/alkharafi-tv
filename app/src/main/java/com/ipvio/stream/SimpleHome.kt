@@ -73,7 +73,7 @@ fun SimpleHome(
     }
     val radio = radioCats.orEmpty()
     fun openRadio() {
-        if (radio.isEmpty()) Toast.makeText(ctx, "لا توجد قنوات راديو عند هذا المزوّد", Toast.LENGTH_SHORT).show()
+        if (radio.isEmpty()) Toast.makeText(ctx, T("لا توجد قنوات راديو عند هذا المزوّد", "No radio channels from this provider"), Toast.LENGTH_SHORT).show()
         else onRadio(radio)
     }
     fun settings(page: Int) { SettingsNav.openPage = page; onSettings() }
@@ -97,14 +97,14 @@ fun SimpleHome(
                 ExpiryPill(acct)
                 Spacer(Modifier.height(2.dp))
                 Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    HomeTile(AIcon.TileLive, "البث المباشر", Modifier.weight(1f).fillMaxHeight()) { onLive() }
-                    HomeTile(AIcon.TileMovies, "الأفلام", Modifier.weight(1f).fillMaxHeight()) { onMovies() }
+                    HomeTile(AIcon.TileLive, T("البث المباشر", "Live TV"), Modifier.weight(1f).fillMaxHeight()) { onLive() }
+                    HomeTile(AIcon.TileMovies, T("الأفلام", "Movies"), Modifier.weight(1f).fillMaxHeight()) { onMovies() }
                 }
                 Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    HomeTile(AIcon.TileSeries, "المسلسلات", Modifier.weight(1f).fillMaxHeight()) { onSeries() }
-                    HomeTile(AIcon.TileRadio, "الراديو", Modifier.weight(1f).fillMaxHeight()) { openRadio() }
+                    HomeTile(AIcon.TileSeries, T("المسلسلات", "Series"), Modifier.weight(1f).fillMaxHeight()) { onSeries() }
+                    HomeTile(AIcon.TileRadio, T("الراديو", "Radio"), Modifier.weight(1f).fillMaxHeight()) { openRadio() }
                 }
-                if (loading) Text("جارٍ التحميل …", color = Accent1, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                if (loading) Text(T("جارٍ التحميل …", "Loading …"), color = Accent1, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
         } else {
             Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -115,12 +115,12 @@ fun SimpleHome(
                     ExpiryPill(acct)
                 }
                 Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    HomeTile(AIcon.TileLive, "البث المباشر", Modifier.weight(1f).fillMaxHeight()) { onLive() }
-                    HomeTile(AIcon.TileMovies, "الأفلام", Modifier.weight(1f).fillMaxHeight()) { onMovies() }
-                    HomeTile(AIcon.TileSeries, "المسلسلات", Modifier.weight(1f).fillMaxHeight()) { onSeries() }
-                    HomeTile(AIcon.TileRadio, "الراديو", Modifier.weight(1f).fillMaxHeight()) { openRadio() }
+                    HomeTile(AIcon.TileLive, T("البث المباشر", "Live TV"), Modifier.weight(1f).fillMaxHeight()) { onLive() }
+                    HomeTile(AIcon.TileMovies, T("الأفلام", "Movies"), Modifier.weight(1f).fillMaxHeight()) { onMovies() }
+                    HomeTile(AIcon.TileSeries, T("المسلسلات", "Series"), Modifier.weight(1f).fillMaxHeight()) { onSeries() }
+                    HomeTile(AIcon.TileRadio, T("الراديو", "Radio"), Modifier.weight(1f).fillMaxHeight()) { openRadio() }
                 }
-                if (loading) Text("جارٍ التحميل …", color = Accent1, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+                if (loading) Text(T("جارٍ التحميل …", "Loading …"), color = Accent1, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
         }
 
@@ -128,29 +128,29 @@ fun SimpleHome(
         val refresh = { PlaylistStore.savedUrl(ctx)?.let { u -> scope.launch { PlaylistStore.load(ctx, u, false) } }; Unit }
         if (portrait) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Pill("تحديث", Modifier.weight(1f)) { refresh() }
-                Pill("تغيير قائمة التشغيل", Modifier.weight(2f)) { settings(9) }
+                Pill(T("تحديث", "Refresh"), Modifier.weight(1f)) { refresh() }
+                Pill(T("تغيير قائمة التشغيل", "Change playlist"), Modifier.weight(2f)) { settings(9) }
             }
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Pill("إعادة عرض TV", Modifier.weight(2f)) { (ctx as? Activity)?.recreate() }
-                Pill("إعدادات", Modifier.weight(1.2f)) { onSettings() }
-                Pill("معلومات", Modifier.weight(1.2f)) { settings(19) }
-                Pill("خروج", Modifier.weight(1f)) { (ctx as? Activity)?.finish() }
+                Pill(T("إعادة عرض TV", "Reload TV"), Modifier.weight(2f)) { (ctx as? Activity)?.recreate() }
+                Pill(T("إعدادات", "Settings"), Modifier.weight(1.2f)) { onSettings() }
+                Pill(T("معلومات", "Info"), Modifier.weight(1.2f)) { settings(19) }
+                Pill(T("خروج", "Exit"), Modifier.weight(1f)) { (ctx as? Activity)?.finish() }
             }
         } else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Pill("تحديث", Modifier.weight(1f)) { refresh() }
-            Pill("تغيير قائمة التشغيل", Modifier.weight(1.6f)) { settings(9) }
-            Pill("إعادة عرض TV", Modifier.weight(1.3f)) { (ctx as? Activity)?.recreate() }
-            Pill("إعدادات", Modifier.weight(1f)) { onSettings() }
-            Pill("معلومات", Modifier.weight(1f)) { settings(19) }
-            Pill("خروج", Modifier.weight(0.8f)) { (ctx as? Activity)?.finish() }
+            Pill(T("تحديث", "Refresh"), Modifier.weight(1f)) { refresh() }
+            Pill(T("تغيير قائمة التشغيل", "Change playlist"), Modifier.weight(1.6f)) { settings(9) }
+            Pill(T("إعادة عرض TV", "Reload TV"), Modifier.weight(1.3f)) { (ctx as? Activity)?.recreate() }
+            Pill(T("إعدادات", "Settings"), Modifier.weight(1f)) { onSettings() }
+            Pill(T("معلومات", "Info"), Modifier.weight(1f)) { settings(19) }
+            Pill(T("خروج", "Exit"), Modifier.weight(0.8f)) { (ctx as? Activity)?.finish() }
         }
         Spacer(Modifier.height(8.dp))
         Text(deviceLine(ctx), color = Muted, fontSize = 11.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Spacer(Modifier.height(3.dp))
         Text(
-            "الخرافي TV مشغل وسائط فقط، ولا يتضمن أي قنوات أو محتوى.",
+            T("الخرافي TV مشغل وسائط فقط، ولا يتضمن أي قنوات أو محتوى.", "Al Kharafi TV is a media player only and includes no channels or content."),
             color = Muted, fontSize = 10.sp, textAlign = TextAlign.Center
         )
     }
@@ -160,7 +160,7 @@ fun SimpleHome(
 private fun deviceLine(ctx: android.content.Context): String {
     val raw = runCatching { Settings.Secure.getString(ctx.contentResolver, Settings.Secure.ANDROID_ID) }.getOrNull().orEmpty()
     val h = raw.ifBlank { "alkharafitv" }.hashCode().toUInt().toString(16).uppercase().padStart(8, '0')
-    return "رقم الجهاز: " + h.chunked(2).joinToString(":")
+    return T("رقم الجهاز: ", "Device ID: ") + h.chunked(2).joinToString(":")
 }
 
 @Composable
@@ -217,7 +217,7 @@ object RadioCats {
 private fun BrandBlock(version: String, portrait: Boolean) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
         BrandMark(Modifier.size(if (portrait) 64.dp else 56.dp))
-        if (version.isNotEmpty()) Text("الإصدار $version", color = Accent1, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+        if (version.isNotEmpty()) Text(T("الإصدار ", "Version ") + version, color = Accent1, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -225,7 +225,7 @@ private fun BrandBlock(version: String, portrait: Boolean) {
 private fun PlaylistLine(name: String, count: Int) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
         AppIcon(AIcon.Lists, Muted, size = 16.dp)
-        Text("قائمة التشغيل الحالية:", color = Muted, fontSize = 13.sp)
+        Text(T("قائمة التشغيل الحالية:", "Current playlist:"), color = Muted, fontSize = 13.sp)
         Text(
             if (name.isBlank()) "—" else name + (if (count > 1) " +${count - 1}" else ""),
             color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis
@@ -244,12 +244,15 @@ private fun ExpiryPill(acct: AcctState?) {
         AppIcon(AIcon.Pulse, if (acct?.active != false) Accent1 else DS.Danger, size = 15.dp)
         Text(
             when {
-                acct == null -> "جارٍ فحص الاشتراك …"
-                !acct.active -> "الاشتراك غير نشط"
-                acct.unlimited -> "نشط · بدون تاريخ انتهاء"
-                else -> "ينتهي في " + HomeAccount.stamp(acct.expires)
+                acct == null -> T("جارٍ فحص الاشتراك …", "Checking subscription …")
+                !acct.active -> T("الاشتراك غير نشط", "Subscription inactive")
+                acct.unlimited -> T("نشط · بدون تاريخ انتهاء", "Active · no expiry date")
+                else -> T("ينتهي في ", "Expires ") + HomeAccount.stamp(acct.expires)
             },
             color = if (acct?.active == false) DS.Danger else Color.White, fontSize = 13.sp, fontWeight = FontWeight.SemiBold
         )
     }
 }
+
+/** Start-screen text: Arabic on an Arabic device, English otherwise (the device language decides, there is no selector). */
+fun T(ar: String, en: String): String = if (Lang.code() == "ar") ar else en

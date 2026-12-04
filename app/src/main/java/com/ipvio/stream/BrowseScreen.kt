@@ -816,7 +816,7 @@ private class FacetCounts(val decades: IntArray, val countries: Map<String, Int>
 /** Year bands of the rail; a range of 0 means "no limit" on that side. */
 private val RAIL_YEARS: List<Pair<String, Pair<Int, Int>>> = listOf(
     "2020 – 2029" to (2020 to 2029), "2010 – 2019" to (2010 to 2019), "2000 – 2009" to (2000 to 2009),
-    "1990 – 1999" to (1990 to 1999), "قبل 1990" to (0 to 1989)
+    "1990 – 1999" to (1990 to 1999), T("قبل 1990", "Before 1990") to (0 to 1989)
 )
 
 /**
@@ -847,8 +847,8 @@ private fun FacetRail(
     }
     val c = counts
     Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text("السنة", color = Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 2.dp))
-        FacetRow("كل السنوات", total, yearFrom == 0 && yearTo == 0) { onYear(0, 0) }
+        Text(T("السنة", "Year"), color = Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 2.dp))
+        FacetRow(T("كل السنوات", "All years"), total, yearFrom == 0 && yearTo == 0) { onYear(0, 0) }
         RAIL_YEARS.forEachIndexed { k, band ->
             val r = band.second
             val active = yearFrom == r.first && yearTo == r.second
@@ -856,8 +856,8 @@ private fun FacetRail(
         }
         if (countries.isNotEmpty()) {
             Spacer(Modifier.height(10.dp))
-            Text("الدولة", color = Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 2.dp))
-            FacetRow("كل الدول", total, country == null) { onCountry(null) }
+            Text(T("الدولة", "Country"), color = Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 2.dp))
+            FacetRow(T("كل الدول", "All countries"), total, country == null) { onCountry(null) }
             // The biggest countries first: the long tail stays in the pill menu above
             val sorted = remember(countries, c) { countries.sortedByDescending { c?.countries?.get(it.first) ?: 0 } }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
