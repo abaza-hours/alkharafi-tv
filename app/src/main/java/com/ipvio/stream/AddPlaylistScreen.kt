@@ -226,11 +226,20 @@ fun AddPlaylistScreen(onDone: () -> Unit) {
                 // الخرافي TV: hosts built into the app (see HostList.kt), chosen by number; "يدوي" is the free text field
                 val embedded = remember { HostList.available() }
                 if (embedded.isNotEmpty()) {
-                    Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        embedded.forEach { (nr, u) ->
-                            FocusButton("Host $nr", primary = host.trim() == u, compact = true) { host = u }
+                    // Two rows so all five hosts and the manual option fit on a narrow phone without scrolling
+                    Column(Modifier.padding(horizontal = 8.dp, vertical = 5.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        embedded.chunked(3).forEach { row ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                row.forEach { (nr, u) ->
+                                    Box(Modifier.weight(1f)) {
+                                        FocusButton("Host $nr", Modifier.fillMaxWidth(), primary = host.trim() == u, compact = true) { host = u }
+                                    }
+                                }
+                                if (row.size < 3) Box(Modifier.weight(1f)) {
+                                    FocusButton("يدوي", Modifier.fillMaxWidth(), primary = embedded.none { it.second == host.trim() }, compact = true) { host = "" }
+                                }
+                            }
                         }
-                        FocusButton("يدوي", primary = embedded.none { it.second == host.trim() }, compact = true) { host = "" }
                     }
                 }
                 Field(host, { host = it }, "Server (z. B. http://server.tld:8080)")

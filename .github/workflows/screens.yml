@@ -50,19 +50,19 @@ jobs:
             adb exec-out screencap -p > shots/01-login.png
             adb shell uiautomator dump /sdcard/ui.xml
             adb pull /sdcard/ui.xml /tmp/ui.xml
-            adb shell input tap $(python3 tools/tap.py /tmp/ui.xml "Weiter ohne Playlist")
+            adb shell input tap $(python3 tools/tap.py /tmp/ui.xml "Continue without playlist" "Weiter ohne Playlist") || true
             sleep 10
             adb exec-out screencap -p > shots/02-home.png
             adb shell uiautomator dump /sdcard/ui.xml
             adb pull /sdcard/ui.xml /tmp/ui.xml
-            adb shell input tap $(python3 tools/tap.py /tmp/ui.xml "أفلام")
+            adb shell input tap $(python3 tools/tap.py /tmp/ui.xml "أفلام" "Movies" "Filme") || true
             sleep 8
             adb exec-out screencap -p > shots/03-movies.png
             adb shell input keyevent KEYCODE_BACK
             sleep 4
             adb shell uiautomator dump /sdcard/ui.xml
             adb pull /sdcard/ui.xml /tmp/ui.xml
-            adb shell input tap $(python3 tools/tap.py /tmp/ui.xml "قنوات")
+            adb shell input tap $(python3 tools/tap.py /tmp/ui.xml "قنوات" "Live" "Live TV") || true
             sleep 8
             adb exec-out screencap -p > shots/04-live.png
             ls -l shots
