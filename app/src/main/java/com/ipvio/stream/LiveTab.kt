@@ -26,6 +26,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -106,6 +107,9 @@ private fun FocusedNowPanel(focused: State<Item?>, fallback: Item?, compact: Boo
 fun LiveTab(liveAll: List<Item>, groupsAll: Map<String, List<Item>>, favsAll: List<Item>, onOpen: (Item) -> Unit, onPlayNow: (Item) -> Unit = onOpen) {
     val ctx = LocalContext.current
     LaunchedEffect(Unit) { PlayerTrace.ev("liveShown") }
+    // الخرافي TV: the category column follows the screen. 270dp of a 270dp-wide phone left nothing for the channel list.
+    val narrowScreen = LocalConfiguration.current.screenWidthDp < 500
+    val catWidth = if (narrowScreen) 132.dp else 270.dp
     // Several playlists: switch source with one press (All → Playlist 1 → Playlist 2 → …)
     val srcNames = PlaylistStore.sourceNames
     var plOpen by remember { mutableStateOf(false) }
@@ -337,7 +341,7 @@ fun LiveTab(liveAll: List<Item>, groupsAll: Map<String, List<Item>>, favsAll: Li
                 }
             }
             LazyColumn(
-                Modifier.width(270.dp).fillMaxHeight().padding(start = 24.dp, end = 8.dp).onPreviewKeyEvent { e ->
+                Modifier.width(catWidth).fillMaxHeight().padding(start = if (narrowScreen) 8.dp else 24.dp, end = 8.dp).onPreviewKeyEvent { e ->
                     // Edge wrap only when no category is being moved (a moved category uses Up/Down itself)
                     if (e.type == KeyEventType.KeyDown && (e.key == Key.DirectionDown || e.key == Key.DirectionUp) && e.nativeKeyEvent.repeatCount == 0 && floatingCat == null &&
                         GuideWrapLogic.wrapTarget(catFocusIdx, names.size, e.key == Key.DirectionDown)?.let { wrapCat(it) } != null) true
