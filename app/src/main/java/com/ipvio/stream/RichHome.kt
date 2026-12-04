@@ -171,9 +171,10 @@ private fun ChoiceCard(icon: AIcon, label: String, count: Int, modifier: Modifie
             .clickable { onClick() }.padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        AppIcon(icon, Accent2, size = 26.dp)
-        Column {
-            Text(label, color = Color.White, fontSize = 16.sp, fontWeight = FontWeight.Bold)
+        AppIcon(icon, Accent2, size = 24.dp)
+        Column(Modifier.weight(1f)) {
+            Text(label, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.Bold, maxLines = 1,
+                overflow = TextOverflow.Ellipsis)
             if (count > 0) Text("$count", color = Muted, fontSize = 11.sp)
         }
     }
