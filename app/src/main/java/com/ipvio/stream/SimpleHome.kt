@@ -182,7 +182,7 @@ private fun HomeButton(icon: AIcon, label: String, onClick: () -> Unit) {
     ) {
         AppIcon(icon, Accent2, size = 18.dp)
         Spacer(Modifier.height(4.dp))
-        Text(label, color = Tok.TextSoft, fontSize = 10.sp, maxLines = 1)
+        Text(label, color = Muted, fontSize = 10.sp, maxLines = 1)
     }
 }
 
