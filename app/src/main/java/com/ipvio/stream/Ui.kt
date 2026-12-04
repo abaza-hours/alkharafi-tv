@@ -213,6 +213,7 @@ fun Field(
     val textReq = remember { FocusRequester() }
     val fm = LocalFocusManager.current
     val kb = LocalSoftwareKeyboardController.current
+    val view = androidx.compose.ui.platform.LocalView.current
     LaunchedEffect(editing) {
         if (editing) {
             // The inner field only becomes enabled (focusable) after this recomposition, so the first requestFocus can
@@ -223,7 +224,15 @@ fun Field(
                 delay(40)
                 tries++
             }
+            // Focus alone does not always open the keyboard: show() right after requestFocus is ignored while the input
+            // session is still starting, and the host view must hold view focus. So: view focus, short wait, then show.
+            runCatching { view.requestFocus() }
+            delay(120)
             kb?.show()
+            runCatching {
+                (view.context.getSystemService(android.content.Context.INPUT_METHOD_SERVICE) as android.view.inputmethod.InputMethodManager)
+                    .showSoftInput(view, android.view.inputmethod.InputMethodManager.SHOW_IMPLICIT)
+            }
         } else if (returnToBox) {
             returnToBox = false
             runCatching { boxReq.requestFocus() }
