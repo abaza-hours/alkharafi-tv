@@ -54,6 +54,7 @@ fun SimpleHome(
     onSettings: () -> Unit
 ) {
     val ctx = LocalContext.current
+    LaunchedEffect(Unit) { PlayerTrace.ev("homeShown") }
     val scope = rememberCoroutineScope()
     val portrait = LocalConfiguration.current.let { it.screenHeightDp >= it.screenWidthDp }
     val version = remember { AppUpdate.currentName(ctx) }

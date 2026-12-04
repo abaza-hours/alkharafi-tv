@@ -109,6 +109,7 @@ fun CategoriesScreen(
     onBack: () -> Unit, onGoTab: (Int) -> Unit
 ) {
     val ctx = LocalContext.current
+    LaunchedEffect(Unit) { PlayerTrace.ev("catShown") }
     CatPrefs.init(ctx)
     // T-098: playlist selection on this page (same selection as the movies/series home screen). A change rebuilds the
     // categories for the selected playlists; until then the page keeps showing the previous ones.

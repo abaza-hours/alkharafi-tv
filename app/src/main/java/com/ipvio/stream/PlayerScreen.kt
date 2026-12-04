@@ -150,6 +150,7 @@ private fun findActivity(c: Context): ComponentActivity? =
 @Composable
 fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesItem: Item? = null, onBack: () -> Unit) {
     val ctx = LocalContext.current
+    LaunchedEffect(Unit) { PlayerTrace.ev("playerShown") }
     CatFavs.init(ctx)
     // Own HTTP settings: follows redirects even from http to https (many IPTV servers do that)
     // and gives up after 10 s connect time or 15 s read time instead of waiting forever.
@@ -776,7 +777,7 @@ fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesI
                     if (player.duration > 0 && player.currentPosition < player.duration - 3000) endGuard = ""
                     if (!readyOnce) {
                         readyOnce = true; DeadLinks.ok(ctx, cur.url)
-                        android.util.Log.i("ALKTIME", "player ready ms=" + (android.os.SystemClock.elapsedRealtime() - PlayerTrace.t0))
+                        PlayerTrace.ev("playerReady")
                     }
                     if (bufSession[0] == 0L) bufSession[0] = System.currentTimeMillis()
                 }

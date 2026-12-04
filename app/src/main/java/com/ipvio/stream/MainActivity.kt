@@ -377,7 +377,7 @@ private fun AppContent() {
     }
 
     fun start(item: Item, title: String, url: String, startMs: Long = 0L) {
-        PlayerTrace.mark()
+        PlayerTrace.mark(); PlayerTrace.ev("playerReq")
         if (DemoMode.active) return   // sample entries have no stream address
         // T-104: end the muted live preview of the home screen first (one connection per login with many providers)
         LivePreviewHub.stopNow()
@@ -453,6 +453,7 @@ private fun AppContent() {
     }
 
     fun goTab(id: Int) {
+        PlayerTrace.ev("tabReq" + id)
         if (id == MenuLogic.EPG) { openEpg(); return }
         tab = id; CatMemory.reset()
         // W-002: movies/series straight to their categories (the area opens them when its data is ready)

@@ -51,8 +51,9 @@ shot() { adb exec-out screencap -p > "shots/$1"; echo "shot shots/$1 $(stat -c%s
 
 times() { # times <label> -> appends the ALKTIME lines and the system first-frame line so far
   echo "== $1" >> shots/timings.txt
-  adb logcat -d -s ALKTIME:I | grep ALKTIME >> shots/timings.txt
+  adb logcat -d -s ALKTIME:I | grep ALKTIME | tail -20 >> shots/timings.txt
   adb logcat -d | grep -m1 "Displayed $PKG" >> shots/timings.txt
+  adb logcat -d | grep "IPVIO-PL" | tail -6 >> shots/timings.txt
 }
 
 # A fake Xtream panel on the host with a realistic large playlist: 60 live categories / 1500 channels,
@@ -95,8 +96,10 @@ if waitfor 30 "قائمة التشغيل الحالية" "البث المباش�
   shot 03-list.png
   dump shots/03-list.xml || true
   times "after channel list"
-  tap "قنوات عربية 1" "قنوات عربية1" || true
-  sleep 12
+  tap "كل القنوات" "قن" "قنوات عربية 1" || true
+  sleep 4
+  tap "قن" "قنوات عربية 1" "قنوات عربية1" || true
+  sleep 14
   shot 04-player.png
   dump shots/04-player.xml || true
   times "after player"
