@@ -49,6 +49,24 @@ android {
         buildConfigField("String", "TRAKT_CLIENT_ID", "\"${secretId("TRAKT_CLIENT_ID")}\"")
     }
 
+    // Two products from one codebase (الخرافي TV A and B): own applicationId and own label each, so both install
+    // side by side and can be compared on the same phone. BuildConfig.VERSION_UI tells the app which shell it is.
+    flavorDimensions += "version"
+    productFlavors {
+        create("a") {
+            dimension = "version"
+            applicationId = "com.alkharafi.tv.a"
+            manifestPlaceholders["appLabel"] = "الخرافي TV A"
+            buildConfigField("String", "VERSION_UI", "\"A\"")
+        }
+        create("b") {
+            dimension = "version"
+            applicationId = "com.alkharafi.tv.b"
+            manifestPlaceholders["appLabel"] = "الخرافي TV B"
+            buildConfigField("String", "VERSION_UI", "\"B\"")
+        }
+    }
+
     signingConfigs {
         if (hasKeystore) create("release") {
             storeFile = rootProject.file(keystore.getProperty("storeFile"))
@@ -62,7 +80,7 @@ android {
         // Test build (Run in Android Studio / debug APK): own app ID, so the private IPVIO app on the TV
         // is not overwritten. Both apps can be installed side by side (own data, own name).
         debug {
-            manifestPlaceholders["appLabel"] = "الخرافي TV"
+            // The label comes from the flavour (الخرافي TV A / B), so the two debug builds are told apart on the home screen
         }
         release {
             if (hasKeystore) signingConfig = signingConfigs.getByName("release")

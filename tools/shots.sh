@@ -4,7 +4,7 @@
 # Runs from the repository root inside the android-emulator-runner script. Never fails the run on a missing tap:
 # every screen it managed to capture is uploaded anyway.
 set -u
-PKG=com.alkharafi.tv
+PKG=com.alkharafi.tv.a
 ACT=$PKG/com.ipvio.stream.MainActivity
 mkdir -p shots
 
@@ -68,7 +68,7 @@ SCALE=20 MEDIA_DIR=/tmp/media nohup python3 tools/fake_xtream.py 8000 > shots/pa
 sleep 2
 curl -s "http://127.0.0.1:8000/player_api.php?username=demo&password=demo&action=get_live_streams" | head -c 120; echo
 
-adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb install -r app/build/outputs/apk/a/debug/app-a-debug.apk
 adb shell am force-stop $PKG
 adb shell run-as $PKG mkdir -p shared_prefs
 adb push tools/prefs-ar.xml /data/local/tmp/prefs-ar.xml

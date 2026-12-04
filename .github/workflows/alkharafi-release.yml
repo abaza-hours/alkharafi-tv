@@ -36,26 +36,31 @@ jobs:
           echo "name=$VN" >> "$GITHUB_OUTPUT"
           echo "code=$VC" >> "$GITHUB_OUTPUT"
 
-      - name: Build debug APK (debug-signed, installable)
-        run: ./gradlew --no-daemon assembleDebug
+      - name: Build both products (debug-signed, installable)
+        run: ./gradlew --no-daemon assembleADebug assembleBDebug
 
-      - name: Verify the APK
+      - name: Verify both APKs
         run: |
-          APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
-          echo "built: $APK"
           BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          "$BT/aapt2" dump badging "$APK" | grep -E "^package:|^application-label|^sdkVersion|^targetSdkVersion"
-          "$BT/apksigner" verify --print-certs "$APK" | head -5
-          cp "$APK" AlKharafiTV.apk
-          sha256sum AlKharafiTV.apk
-          ls -l AlKharafiTV.apk
+          for F in a b; do
+            APK=app/build/outputs/apk/$F/debug/app-$F-debug.apk
+            echo "== flavour $F: $APK"
+            ls -l "$APK"
+            "$BT/aapt2" dump badging "$APK" | grep -E "^package:|^application-label|^sdkVersion|^targetSdkVersion"
+            "$BT/apksigner" verify --print-certs "$APK" | head -3
+            cp "$APK" "AlKharafiTV-$(echo $F | tr 'ab' 'AB').apk"
+          done
+          sha256sum AlKharafiTV-A.apk AlKharafiTV-B.apk
+          ls -l AlKharafiTV-A.apk AlKharafiTV-B.apk
 
-      - name: update.json for the in-app updater
+      - name: update.json per product
         run: |
-          SHA=$(sha256sum AlKharafiTV.apk | cut -d' ' -f1)
-          printf '{\n  "versionCode": %s,\n  "versionName": "%s",\n  "apk": "AlKharafiTV.apk",\n  "sha256": "%s",\n  "minSupportedCode": 0,\n  "mandatory": false\n}\n' \
-            "${{ steps.version.outputs.code }}" "${{ steps.version.outputs.name }}" "$SHA" > update.json
-          cat update.json
+          for F in A B; do
+            SHA=$(sha256sum "AlKharafiTV-$F.apk" | cut -d' ' -f1)
+            printf '{\n  "versionCode": %s,\n  "versionName": "%s",\n  "apk": "AlKharafiTV-%s.apk",\n  "sha256": "%s",\n  "minSupportedCode": 0,\n  "mandatory": false\n}\n' \
+              "${{ steps.version.outputs.code }}" "${{ steps.version.outputs.name }}" "$F" "$SHA" > "update-$F.json"
+            cat "update-$F.json"
+          done
 
       - name: Release notes
         run: |
@@ -64,21 +69,43 @@ jobs:
 
           Modified fork of IPVIO-Stream (GPL-3.0). Source: this repository.
 
-          Install: download AlKharafiTV.apk and open it on the phone, allowing installs from unknown sources. This is a debug-signed build for sideloading.
+          Two versions in this build, each its own app with its own icon label, so both can be installed side by side:
+          A is the simple fast one, B is the rich one with side navigation and home rows.
+
+          Install: download the APK for the version you want and open it on the phone, allowing installs from unknown sources. This is a debug-signed build for sideloading.
           NOTES
 
-      - name: Publish release
+      - name: Publish the two product releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          TAG="v${{ steps.version.outputs.name }}"
-          if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" AlKharafiTV.apk update.json --clobber
-          else
-            gh release create "$TAG" AlKharafiTV.apk update.json --target "$GITHUB_SHA" --title "الخرافي TV ${{ steps.version.outputs.name }}" --notes-file RELEASE_NOTES.md
-          fi
+          V="${{ steps.version.outputs.name }}"
+          for F in A B; do
+            TAG="v$V-$F"
+            TITLE="الخرافي TV $F $V"
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              gh release upload "$TAG" "AlKharafiTV-$F.apk" --clobber
+            else
+              gh release create "$TAG" "AlKharafiTV-$F.apk" --target "$GITHUB_SHA" --title "$TITLE" --notes-file RELEASE_NOTES.md
+            fi
+          done
+
+      - name: Publish the rolling update channels
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for F in A B; do
+            TAG="update-$(echo $F | tr 'AB' 'ab')"
+            if gh release view "$TAG" >/dev/null 2>&1; then
+              gh release upload "$TAG" "update-$F.json" --clobber
+            else
+              gh release create "$TAG" "update-$F.json" --target "$GITHUB_SHA" --title "Update channel $F" --notes "Rolling update channel for الخرافي TV $F. Attached automatically; do not delete."
+            fi
+          done
 
       - uses: actions/upload-artifact@v7
         with:
-          name: alkharafi-tv-apk
-          path: AlKharafiTV.apk
+          name: alkharafi-tv-apks
+          path: |
+            AlKharafiTV-A.apk
+            AlKharafiTV-B.apk

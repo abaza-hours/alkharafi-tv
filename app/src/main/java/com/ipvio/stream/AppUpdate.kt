@@ -48,11 +48,17 @@ data class UpdateInfo(
 private const val UA = "AlKharafiTV/1.1 (Android)"
 
 object AppUpdate {
-    /** Built-in fallback address: the GitHub API of the latest release of the project. */
-    const val DEFAULT_URL = "https://api.github.com/repos/abaza-hours/alkharafi-tv/releases/latest"
+    /**
+     * Each product has its own update channel: A reads the rolling release tagged `update-a`, B reads `update-b`.
+     * With two versions published from one repository, "latest" would hand one product the other one's APK.
+     */
+    private val CHANNEL: String = if (BuildConfig.VERSION_UI == "B") "update-b" else "update-a"
 
-    /** Built-in primary address: `update.json` attached to the latest release (T-015). */
-    const val PRIMARY_URL = "https://github.com/abaza-hours/alkharafi-tv/releases/latest/download/update.json"
+    /** Built-in fallback address: the GitHub API of this product's update release. */
+    val DEFAULT_URL = "https://api.github.com/repos/abaza-hours/alkharafi-tv/releases/tags/" + CHANNEL
+
+    /** Built-in primary address: `update.json` attached to this product's update release (T-015). */
+    val PRIMARY_URL = "https://github.com/abaza-hours/alkharafi-tv/releases/download/" + CHANNEL + "/update.json"
 
     /** Found update (for the bell), null = none known. */
     var available by mutableStateOf<UpdateInfo?>(null)
