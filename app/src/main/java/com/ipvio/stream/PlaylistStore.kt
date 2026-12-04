@@ -364,7 +364,7 @@ object PlaylistStore {
         } catch (e: Exception) {
         }
         val old = p.getString("url", null)
-        if (lists.isEmpty() && old != null) lists.add(PL(hostOf(old), old))
+        if (lists.isEmpty() && old != null) lists.add(PL(HostList.label(old) ?: hostOf(old), old))
         active = p.getInt("active", 0).coerceIn(0, maxOf(lists.size - 1, 0))
         multi = MultiLogic.decodeKeys(p.getString("multi", null))
         initHealth(c)
@@ -444,7 +444,7 @@ object PlaylistStore {
             val u = PlaylistLogic.normalizeUrl(o.optString("url")) ?: continue
             if (u.startsWith("file://")) continue   // files exist only on the old device
             if (lists.none { it.url == u }) {
-                lists.add(PL(o.optString("name").ifBlank { hostOf(u) }, u))
+                lists.add(PL(o.optString("name").ifBlank { HostList.label(u) ?: hostOf(u) }, u))
                 o.optJSONArray("backups")?.let { b -> setBackups(c, u, (0 until b.length()).map { b.optString(it) }) }
             }
         }
@@ -1890,7 +1890,7 @@ object PlaylistStore {
     /** Newly added playlist loaded successfully: adopt it into the list and delete the remembered job. */
     private fun finishSave(c: Context, u: String) {
         val idx = lists.indexOfFirst { it.url == u }
-        if (idx >= 0) active = idx else { lists.add(PL(hostOf(u), u)); active = lists.size - 1 }
+        if (idx >= 0) active = idx else { lists.add(PL(HostList.label(u) ?: hostOf(u), u)); active = lists.size - 1 }
         persist(c)
         syncFailover(c)
         clearPending(c)

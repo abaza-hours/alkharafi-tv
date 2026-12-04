@@ -219,13 +219,26 @@ fun AddPlaylistScreen(onDone: () -> Unit) {
                         }
                     }
                 }
-                Field(host, { host = it }, "Server (z. B. http://server.tld:8080)")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Field(user, { user = it }, "Benutzername", Modifier.weight(1f))
                     Field(pass, { pass = it }, "Passwort", Modifier.weight(1f), password = !showPass)
                 }
                 Row(Modifier.padding(horizontal = 8.dp, vertical = 5.dp)) {
                     FocusButton(if (showPass) "Passwort verbergen" else "Passwort anzeigen", compact = true) { showPass = !showPass }
+                }
+                // الخرافي TV: a built-in host is shown by its number only - the address never appears on screen
+                val builtin = HostList.label(host)
+                if (builtin != null) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(builtin, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        Spacer(Modifier.weight(1f))
+                        FocusButton("يدوي", compact = true) { host = "" }
+                    }
+                } else {
+                    Field(host, { host = it }, "Server (z. B. http://server.tld:8080)")
                 }
                 // Backup servers are an advanced detail: only on the secondary path, never on the plain login form
                 if (otherWays) {
@@ -236,7 +249,7 @@ fun AddPlaylistScreen(onDone: () -> Unit) {
                     Text(BACKUP_HINT, color = Muted, fontSize = 15.sp)
                 }
             }
-            PlaylistStore.error?.let { Text(it, color = DS.Danger, fontSize = 14.sp, lineHeight = 18.sp) }
+            PlaylistStore.error?.let { Text(Redact.addresses(it), color = DS.Danger, fontSize = 14.sp, lineHeight = 18.sp) }
             // #90: some providers reject the VLC user-agent (403); this playlist can send the app's own identifier instead
             var nativeUa by remember { mutableStateOf(false) }
             // #75: box model for portals that accept only certain models (pressed again for the next one)
