@@ -76,7 +76,7 @@ keine¦nenhum
 Installiert¦Instalado
 Oder vom Handy senden (gleiches WLAN):¦Ou envie pelo celular (no mesmo Wi-Fi):
 Bitte mit dem Internet verbinden¦Conecte-se à internet
-So schaltest du IPVIO Stream frei – ohne etwas am Fernseher zu tippen:¦Como desbloquear o IPVIO Stream sem digitar nada na TV:
+So schaltest du الخرافي TV frei – ohne etwas am Fernseher zu tippen:¦Como desbloquear o الخرافي TV sem digitar nada na TV:
 1.  Öffne auf deinem Handy diese Adresse:¦1.  Abra este endereço no seu celular:
 3.  Dieser Bildschirm schaltet sich danach automatisch frei.¦3.  Esta tela será liberada automaticamente em seguida.
 Prüfe …¦Verificando …

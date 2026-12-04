@@ -1,0 +1,81 @@
+name: الخرافي TV APK
+
+# Builds the sideload APK (debug-signed) and publishes it as a GitHub release.
+# The app ships no channels or content: the user enters their own Xtream Codes host, username and password.
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: alkharafi-apk
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Make Gradle wrapper executable
+        run: chmod +x gradlew
+
+      - name: Read version
+        id: version
+        run: |
+          VN=$(grep -oP 'versionName = "\K[^"]+' app/build.gradle.kts | head -1)
+          VC=$(grep -oP 'versionCode = \K[0-9]+' app/build.gradle.kts | head -1)
+          echo "name=$VN" >> "$GITHUB_OUTPUT"
+          echo "code=$VC" >> "$GITHUB_OUTPUT"
+
+      - name: Build debug APK (debug-signed, installable)
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Verify the APK
+        run: |
+          APK=$(ls app/build/outputs/apk/debug/*.apk | head -1)
+          echo "built: $APK"
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/aapt2" dump badging "$APK" | grep -E "^package:|^application-label|^sdkVersion|^targetSdkVersion"
+          "$BT/apksigner" verify --print-certs "$APK" | head -5
+          cp "$APK" AlKharafiTV.apk
+          sha256sum AlKharafiTV.apk
+          ls -l AlKharafiTV.apk
+
+      - name: update.json for the in-app updater
+        run: |
+          SHA=$(sha256sum AlKharafiTV.apk | cut -d' ' -f1)
+          printf '{\n  "versionCode": %s,\n  "versionName": "%s",\n  "apk": "AlKharafiTV.apk",\n  "sha256": "%s",\n  "minSupportedCode": 0,\n  "mandatory": false\n}\n' \
+            "${{ steps.version.outputs.code }}" "${{ steps.version.outputs.name }}" "$SHA" > update.json
+          cat update.json
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="v${{ steps.version.outputs.name }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" AlKharafiTV.apk update.json --clobber
+          else
+            gh release create "$TAG" AlKharafiTV.apk update.json \
+              --target "$GITHUB_SHA" \
+              --title "الخرافي TV ${{ steps.version.outputs.name }}" \
+              --notes "Android IPTV player (Xtream Codes). Enter your own host, username and password. The app ships no channels or content.
+
+Modified fork of [IPVIO-Stream](https://github.com/Emrodev/IPVIO-Stream) (GPL-3.0). Source: this repository.
+
+Install: download AlKharafiTV.apk and open it on the phone (allow install from unknown sources). Debug-signed build for sideloading."
+          fi
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: alkharafi-tv-apk
+          path: AlKharafiTV.apk

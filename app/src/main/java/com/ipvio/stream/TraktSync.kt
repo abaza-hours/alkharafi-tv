@@ -154,7 +154,7 @@ object TraktSync {
 
     private fun get(path: String, clientId: String, access: String): Resp? = try {
         val b = Request.Builder().url(TraktSyncLogic.API_URL + path)
-        TraktSyncLogic.headers(clientId, access, "IPVIO Stream/" + BuildConfig.VERSION_NAME).forEach { (k, v) -> b.header(k, v) }
+        TraktSyncLogic.headers(clientId, access, "الخرافي TV/" + BuildConfig.VERSION_NAME).forEach { (k, v) -> b.header(k, v) }
         Net.base.newCall(b.get().build()).execute().use { r ->
             Resp(r.code, r.body?.string().orEmpty(), r.header("X-Pagination-Page-Count")?.trim()?.toIntOrNull())
         }
@@ -169,7 +169,7 @@ object TraktSync {
         lastRefused = false
         val body = TraktSyncLogic.refreshBody(t.refresh, clientId, TraktLogic.REDIRECT_URI).toRequestBody(JSON)
         val raw = try {
-            Net.base.newCall(Request.Builder().url(TraktLogic.TOKEN_URL).header("User-Agent", "IPVIO Stream/" + BuildConfig.VERSION_NAME).post(body).build()).execute().use { r ->
+            Net.base.newCall(Request.Builder().url(TraktLogic.TOKEN_URL).header("User-Agent", "الخرافي TV/" + BuildConfig.VERSION_NAME).post(body).build()).execute().use { r ->
                 if (!r.isSuccessful) { lastRefused = r.code in 400..499; return null }
                 r.body?.string().orEmpty()
             }

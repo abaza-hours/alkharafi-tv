@@ -40,7 +40,7 @@ object TraktAuth {
             try {
                 Net.base.newCall(
                     Request.Builder().url(TraktLogic.TOKEN_URL)
-                        .header("User-Agent", "IPVIO Stream/" + BuildConfig.VERSION_NAME)
+                        .header("User-Agent", "الخرافي TV/" + BuildConfig.VERSION_NAME)
                         .header("Accept", "application/json")
                         .header("trakt-api-version", "2")
                         .header("trakt-api-key", BuildConfig.TRAKT_CLIENT_ID.trim())

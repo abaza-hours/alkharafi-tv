@@ -1,3 +1,17 @@
+# الخرافي TV
+
+**Modified fork of [IPVIO-Stream](https://github.com/Emrodev/IPVIO-Stream) (GPL-3.0).**
+
+الخرافي TV is a rebranded build of IPVIO-Stream: application id `com.alkharafi.tv`, new launcher icon,
+Arabic brand name, and the update check pointed at this repository's own releases. The player itself is
+unchanged upstream code. Like the original, the app ships no channels, films, series or playlists: the user
+enters their own Xtream Codes host, username and password. The full modified source is this repository
+(GPL-3.0, see `LICENSE`); upstream copyright notices are kept.
+
+Sideload APK: see the [Releases](../../releases) page of this fork (`AlKharafiTV.apk`, debug-signed).
+
+---
+
 # IPVIO Stream
 
 **A free, open-source IPTV player for Android TV, Google TV and Amazon Fire TV.** Built for the TV remote: live TV with TV guide and rewind, movies, series, sports and favourites, from your own playlists.
