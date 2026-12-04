@@ -541,18 +541,6 @@ private fun GeneralPage(ctx: Context) {
     Hint("Schwaches Gerät: keine Animationen, kein Hintergrundbild, keine Vorschau, kleinere Bilder und weniger Arbeit im Hintergrund – für Sticks und Boxen, die ruckeln. Starkes Gerät: alles an, auch bei wenig Arbeitsspeicher. Automatisch: spart bei wenig Arbeitsspeicher nur, was man nicht sieht.")
     ToggleRow("Trailer automatisch abspielen", "Auf der Detailseite startet der Trailer nach 2 Sekunden hinter dem Titel, solange die Knöpfe oben ausgewählt sind. Braucht einen TMDB-Schlüssel.", General.trailerPreview) { General.setTrailerPreview(ctx, it) }
     ToggleRow("Trailer auf der Startseite", "Auf der Startseite startet der Trailer des ausgewählten Titels nach 2 Sekunden hinter dem großen Bild. Braucht einen TMDB-Schlüssel.", General.trailerHome) { General.setTrailerHome(ctx, it) }
-    // الخرافي TV: the language of the app, visible right here. Empty = the device language (see Lang).
-    val langNames = listOf("Deutsch", "English", "Türkçe", "Bosanski", "Hrvatski", "Srpski", "Español", "Français", "Italiano", "Nederlands", "العربية", "Polski", "中文", "Português")
-    val langCodes = I18nCore.CODES
-    val deviceCode = androidx.compose.ui.platform.LocalConfiguration.current.locales[0].language
-    val currentCode = General.lang.ifEmpty { deviceCode }
-    val langIdx = langCodes.indexOf(currentCode).let { if (it < 0) 0 else it }
-    SelectRow("Sprache", langNames[langIdx], langNames, langIdx) {
-        General.setLang(ctx, langCodes[it])
-        Profiles.restart(ctx)
-    }
-    Hint("Leer heißt: die Sprache des Geräts. Die Auswahl gilt sofort für die ganze App.")
-
     // الخرافي TV: Mobile or TV layout. Default from the device, changeable at any time.
     val act = generateSequence<Context>(ctx) { (it as? android.content.ContextWrapper)?.baseContext }.filterIsInstance<android.app.Activity>().firstOrNull()
     val modeNames = listOf("Mobil", "TV")
