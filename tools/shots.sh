@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Takes the screenshot set on the emulator: login, filled login, start screen and a provider category list.
+# Screenshot + timing run on the emulator: login screen, start screen, category list, channel list, player.
+# Seeds the saved playlist so the app boots straight to the start screen (typing into Compose fields does not work here).
 # Runs from the repository root inside the android-emulator-runner script. Never fails the run on a missing tap:
 # every screen it managed to capture is uploaded anyway.
 set -u
@@ -48,60 +49,64 @@ waitfor() { # waitfor <tries> <text> [alt text]
 
 shot() { adb exec-out screencap -p > "shots/$1"; echo "shot shots/$1 $(stat -c%s "shots/$1" 2>/dev/null) bytes"; }
 
-# A fake Xtream panel on the host, so the app can log in and show real provider categories
-nohup python3 tools/fake_xtream.py 8000 > shots/panel.log 2>&1 &
+times() { # times <label> -> appends the ALKTIME lines and the system first-frame line so far
+  echo "== $1" >> shots/timings.txt
+  adb logcat -d -s ALKTIME:I | grep ALKTIME >> shots/timings.txt
+  adb logcat -d | grep -m1 "Displayed $PKG" >> shots/timings.txt
+}
+
+# A fake Xtream panel on the host with a realistic large playlist: 60 live categories / 1500 channels,
+# 3150 movies, 1260 series. Every stream address serves test.mp4 so the player really starts.
+mkdir -p /tmp/media
+if command -v ffmpeg >/dev/null 2>&1; then
+  ffmpeg -y -loglevel error -f lavfi -i testsrc=size=640x360:rate=25 -f lavfi -i sine=frequency=440 \
+    -t 20 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -c:a aac -shortest /tmp/media/test.mp4
+fi
+ls -l /tmp/media/test.mp4 2>/dev/null || echo "no test.mp4 (ffmpeg missing): player timing will be skipped"
+SCALE=20 MEDIA_DIR=/tmp/media nohup python3 tools/fake_xtream.py 8000 > shots/panel.log 2>&1 &
 sleep 2
-curl -s "http://127.0.0.1:8000/player_api.php?username=demo&password=demo" | head -c 120; echo
+curl -s "http://127.0.0.1:8000/player_api.php?username=demo&password=demo&action=get_live_streams" | head -c 120; echo
 
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell run-as $PKG mkdir -p shared_prefs
 adb push tools/prefs-ar.xml /data/local/tmp/prefs-ar.xml
 adb shell run-as $PKG cp /data/local/tmp/prefs-ar.xml shared_prefs/ipvio_general.xml
-adb shell am start -n $ACT
-sleep 10
+# Seed the saved playlist so the app boots straight to the start screen
+adb push tools/prefs-playlist.xml /data/local/tmp/prefs-playlist.xml
+adb shell run-as $PKG cp /data/local/tmp/prefs-playlist.xml shared_prefs/ipvio.xml
 
-waitfor 20 "إضافة" "Add" || true
-shot 01-login.png
-dump shots/01-login.xml || true
+: > shots/timings.txt
+adb logcat -c
+adb shell am start -W -n $ACT | tee shots/startup.txt
+sleep 8
 
-WIDE=1 tap "الخادم" "Server" || true
-adb shell input text "http://10.0.2.2:8000"
-sleep 1
-WIDE=1 tap "اسم المستخدم" "Username" || true
-adb shell input text "demo"
-sleep 1
-WIDE=1 tap "كلمة المرور" "Password" || true
-adb shell input text "demo"
-sleep 1
-# Dismiss the soft keyboard by tapping the title area; BACK would leave the screen (or the app) instead
-adb shell input tap 360 250
-sleep 2
-shot 02-filled.png
-
-tap "إضافة" "Add" || true
-if waitfor 30 "قائمة التشغيل الحالية" "البث المباشر"; then
-  sleep 2
-  shot 03-home.png
-  dump shots/03-home.xml || true
-  tap "قنوات" "Live" || true
-  if waitfor 15 "قنوات عربية" "أخبار"; then
-    sleep 2
-    shot 04-categories.png
-    dump shots/04-categories.xml || true
-  fi
-  adb shell input keyevent KEYCODE_BACK
+if waitfor 30 "قائمة التشغيل الحالية" "البث المباشر" "Live"; then
   sleep 3
-  tap "أفلام" "Movies" || true
-  if waitfor 15 "أفلام عربية" "أفلام أجنبية"; then
-    sleep 2
-    shot 05-movies.png
-    dump shots/05-movies.xml || true
-  fi
+  shot 01-start.png
+  dump shots/01-start.xml || true
+  times "after start screen"
+  tap "البث المباشر" "Live" || true
+  sleep 8
+  shot 02-categories.png
+  dump shots/02-categories.xml || true
+  times "after categories"
+  tap "قنوات عربية" "أخبار" "ARABIC" || true
+  sleep 8
+  shot 03-list.png
+  dump shots/03-list.xml || true
+  times "after channel list"
+  tap "قنوات عربية 1" "قنوات عربية1" || true
+  sleep 12
+  shot 04-player.png
+  dump shots/04-player.xml || true
+  times "after player"
 else
-  shot 03-home.png
-  dump shots/03-home.xml || true
+  shot 01-start.png
+  dump shots/01-start.xml || true
+  times "stuck before start screen"
 fi
 
 adb logcat -d > shots/logcat.txt
+cat shots/timings.txt
 ls -l shots
 exit 0

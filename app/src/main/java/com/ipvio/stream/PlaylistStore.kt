@@ -1770,9 +1770,11 @@ object PlaylistStore {
         ask: Boolean = true, resumed: Boolean = false, startup: Boolean = false
     ): Boolean {
         if (!loadLock.tryLock()) return rawChannels.isNotEmpty()
+        val t0 = android.os.SystemClock.elapsedRealtime()
         try {
             return loadInner(c, url, save, skipNetworkWhenCached, ask, resumed, startup)
         } finally {
+            android.util.Log.i("ALKTIME", "playlist " + (if (save) "save" else "cached") + " ms=" + (android.os.SystemClock.elapsedRealtime() - t0))
             pre = null   // T-047: an unused read-ahead must not keep the list in memory
             loading = false   // also on cancel: otherwise the loading state (and the screen keep-awake) would stay stuck
             heavy = false

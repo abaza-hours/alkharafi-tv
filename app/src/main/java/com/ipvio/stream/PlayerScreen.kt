@@ -774,7 +774,10 @@ fun PlayerScreen(req: PlayReq, zapList: List<Item>, liveAll: List<Item>, seriesI
                     msg = null; retries = 0; boomerFail = false
                     if (readySince == 0L) readySince = System.currentTimeMillis()
                     if (player.duration > 0 && player.currentPosition < player.duration - 3000) endGuard = ""
-                    if (!readyOnce) { readyOnce = true; DeadLinks.ok(ctx, cur.url) }
+                    if (!readyOnce) {
+                        readyOnce = true; DeadLinks.ok(ctx, cur.url)
+                        android.util.Log.i("ALKTIME", "player ready ms=" + (android.os.SystemClock.elapsedRealtime() - PlayerTrace.t0))
+                    }
                     if (bufSession[0] == 0L) bufSession[0] = System.currentTimeMillis()
                 }
                 // Stutter: rebuffering in the middle of playback, not right after seeking

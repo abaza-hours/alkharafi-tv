@@ -186,13 +186,16 @@ private suspend fun catReqOf(ctx: Context, tab: Int, data: HomeData): CatReq {
  * selection is changed on the categories page itself (the home screen is not composed then). Same steps as the home screen.
  */
 internal suspend fun catReqFor(ctx: Context, tab: Int): CatReq {
+    val t0 = android.os.SystemClock.elapsedRealtime()
     val data = withContext(Dispatchers.Default) {
         val raw = PlaylistStore.channels
         val ks = AreaSource.sources(ctx, tab)
         val all = if (ks.isEmpty()) raw else AreaCache.get(raw, tab, ks)
         buildHome(all, AppSettings.ipvioFilter, HomeVer.trend, Parental.adultOffHome)
     }
-    return catReqOf(ctx, tab, data)
+    return catReqOf(ctx, tab, data).also {
+        android.util.Log.i("ALKTIME", "categories tab=" + tab + " ms=" + (android.os.SystemClock.elapsedRealtime() - t0))
+    }
 }
 
 /**
