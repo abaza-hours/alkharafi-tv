@@ -583,7 +583,6 @@ private fun AppContent() {
                 onAdd = { DemoMode.exit(); adding = true },
                 hidden = homeHidden
             ) }
-            }
         }
         when {
             p != null -> {

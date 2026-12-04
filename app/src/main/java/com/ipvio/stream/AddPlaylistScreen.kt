@@ -223,6 +223,16 @@ fun AddPlaylistScreen(onDone: () -> Unit) {
                     }
                 }
             } else {
+                // الخرافي TV: hosts built into the app (see HostList.kt), chosen by number; "يدوي" is the free text field
+                val embedded = remember { HostList.available() }
+                if (embedded.isNotEmpty()) {
+                    Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        embedded.forEach { (nr, u) ->
+                            FocusButton("Host $nr", primary = host.trim() == u, compact = true) { host = u }
+                        }
+                        FocusButton("يدوي", primary = embedded.none { it.second == host.trim() }, compact = true) { host = "" }
+                    }
+                }
                 Field(host, { host = it }, "Server (z. B. http://server.tld:8080)")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Field(user, { user = it }, "Benutzername", Modifier.weight(1f))

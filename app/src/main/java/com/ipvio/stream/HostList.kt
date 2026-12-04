@@ -1,0 +1,26 @@
+package com.ipvio.stream
+
+/**
+ * الخرافي TV: the hosts built into the app, selectable on the login screen as "Host 1" ... "Host 5".
+ *
+ * This is the one place to change them: one URL per line, in order (line 1 = Host 1). http only - the app allows
+ * cleartext traffic (android:usesCleartextTraffic="true" in AndroidManifest.xml), so these hosts connect on
+ * Android 9 and later as well. Username and password are always typed by the user.
+ *
+ * A blank line is skipped: the login screen only offers the hosts that are filled in. When every line is blank the
+ * login screen shows the plain host field, exactly as before.
+ */
+object HostList {
+    /** Host 1 to Host 5. Example: "http://example.com:8080" */
+    val HOSTS: List<String> = listOf(
+        "", // Host 1
+        "", // Host 2
+        "", // Host 3
+        "", // Host 4
+        "", // Host 5
+    )
+
+    /** The filled slots as (number, url), 1-based. */
+    fun available(): List<Pair<Int, String>> =
+        HOSTS.mapIndexedNotNull { i, url -> if (url.isBlank()) null else (i + 1) to url.trim() }
+}
