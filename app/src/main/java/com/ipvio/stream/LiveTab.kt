@@ -144,7 +144,7 @@ fun LiveTab(liveAll: List<Item>, groupsAll: Map<String, List<Item>>, favsAll: Li
     // Last chosen category / list (round 14): the same one again after Back from the player and after a restart
     // The tab opens on "Start" (home), except when coming back from a stream: then the last category with its channel list.
     // LastFocus.pending is set exactly in that case (MainActivity, back from the player).
-    var sel by remember { mutableStateOf(if (LastFocus.pending != null) LiveMemory.sel(ctx) ?: "HOME" else "HOME") }
+    var sel by remember { mutableStateOf((if (LastFocus.pending != null) LiveMemory.sel(ctx) else null)?.takeIf { it !in setOf("HOME", "GUIDE", "SEARCH", "MULTI", "NEW", "REC", "PL") && !it.startsWith("GEN:") && it != FAV_CAT } ?: "ALL") }
     // The highlighted category follows the focus at once; the channel column (and everything computed from it) follows
     // [sel] only after the focus has rested for a moment. Holding Down in the category column used to rebuild the channel
     // list (grouping, quality bundling, all rows) for every category it passed, which made the scrolling stutter.
@@ -174,10 +174,11 @@ fun LiveTab(liveAll: List<Item>, groupsAll: Map<String, List<Item>>, favsAll: Li
     remember { LiveSettings.init(ctx); 0 }   // #96: switch for the automatic genre categories
     // T-077: genre rows take part in the category order (they can be moved); default order unchanged: genres, favourites, providers
     val genreKeys = LiveGenreLogic.visible(genres.keys, HiddenCats.list, LiveSettings.genres)
-    val liveOrderKeys = (genreKeys + favCats + groups.keys.toList()).distinct()
+    val liveOrderKeys = groups.keys.toList().distinct()
     // Every move saves the whole own order: include hidden categories and genre rows, or they would be dropped (T-077)
     val liveMoveKeys = (liveOrderKeys + groupsAll.keys.toList()).distinct()
-    val names = (if (PlaylistStore.lists.size > 1) listOf("PL") else emptyList()) + listOf("HOME", "GUIDE", "SEARCH", "MULTI", FAV_CAT) + (if (recs.isNotEmpty()) listOf("REC") else emptyList()) + myLists.map { ChannelListLogic.key(it) } + listOf("NEW", "ALL") + CatOrder.sorted(CatOrder.LIVE, liveOrderKeys).filter { it !in HiddenCats.list } + (if (HiddenCats.list.any { it in groups || it in genres }) listOf("HIDDEN") else emptyList())
+    // الخرافي TV: the rail is "All channels" plus the server's own groups, nothing else
+    val names = listOf("ALL") + CatOrder.sorted(CatOrder.LIVE, liveOrderKeys).filter { it !in HiddenCats.list } + (if (HiddenCats.list.any { it in groups || it in genres }) listOf("HIDDEN") else emptyList())
     val catKeys = remember(names) { val seen = HashSet<String>(); names.mapIndexed { i, n -> if (seen.add(n)) n else "$n#$i" } }
     val curList = ChannelLists.byKey(sel)
     // Own list currently being filled (OK on a channel adds it); declared early because bundling depends on it
