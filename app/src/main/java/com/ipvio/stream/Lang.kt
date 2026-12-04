@@ -92,7 +92,10 @@ object Lang {
 
     fun tr(s: String): String {
         val i = index
-        return if (i == 0) s else I18nCore.translate(s, i)
+        if (i == 0) return s
+        val r = I18nCore.translate(s, i)
+        // الخرافي TV: a German text without any dictionary row never reaches an Arabic or English device as German
+        return if (r == s) GermanLeftovers.fix(s, code() == "ar") else r
     }
 }
 

@@ -48,7 +48,7 @@ object LiveSettings {
         recDir = p.getInt("dir", 0).coerceAtLeast(0)
         recPad = p.getInt("pad", 3).coerceIn(0, 30)
         upIsNext = p.getBoolean("up_next", false)
-        genres = p.getBoolean("genres", true)
+        genres = false
     }
 
     private fun save(c: Context) = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
@@ -56,7 +56,7 @@ object LiveSettings {
         .putBoolean("up_next", upIsNext).putBoolean("genres", genres).apply()
 
     fun setUpIsNext(c: Context, v: Boolean) { upIsNext = v; save(c) }
-    fun setGenres(c: Context, v: Boolean) { genres = v; save(c) }
+    fun setGenres(c: Context, v: Boolean) { genres = false; save(c) }
     fun setTimeshift(c: Context, v: Boolean) { timeshift = v; save(c) }
     fun setBufferMb(c: Context, v: Int) { bufferMb = v; save(c) }
     fun setRecDir(c: Context, v: Int) { recDir = v; save(c) }

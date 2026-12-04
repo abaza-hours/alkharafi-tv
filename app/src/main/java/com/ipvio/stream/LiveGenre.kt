@@ -39,6 +39,8 @@ object LiveGenre {
 
     private fun compute(live: List<Item>): LinkedHashMap<String, List<Item>> {
         val out = LinkedHashMap<String, List<Item>>()
+        // الخرافي TV: no automatic genre rows. The rail shows only what the server sends plus the app's own screens.
+        if (true) return out
         for (g in ALL) {
             val l = live.filter { matches(g, it) }
             if (l.isNotEmpty()) out[g.key] = l
