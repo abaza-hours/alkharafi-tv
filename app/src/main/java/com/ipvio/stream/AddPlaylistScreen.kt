@@ -162,8 +162,7 @@ fun AddPlaylistScreen(onDone: () -> Unit) {
             // الخرافي TV: the brand is a small line above the screen title, not a second title beside it
             Column(Modifier.padding(start = 8.dp, top = 2.dp, bottom = 4.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    BrandMark(Modifier.size(16.dp))
-                    Text("الخرافي", color = Accent1, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
+                    BrandMark(Modifier.size(64.dp))
                 }
                 Text("Anmelden", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
             }

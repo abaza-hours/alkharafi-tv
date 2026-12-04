@@ -107,16 +107,18 @@ fun SimpleHome(
                 if (loading) Text("جارٍ التحميل …", color = Accent1, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
         } else {
-            Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.SpaceEvenly,
+            Column(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally) {
                 BrandBlock(version, portrait)
-                PlaylistLine(plName, lists.size)
-                ExpiryPill(acct)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    HomeTile(AIcon.TileLive, "البث المباشر", Modifier.weight(1f).height(190.dp)) { onLive() }
-                    HomeTile(AIcon.TileMovies, "الأفلام", Modifier.weight(1f).height(190.dp)) { onMovies() }
-                    HomeTile(AIcon.TileSeries, "المسلسلات", Modifier.weight(1f).height(190.dp)) { onSeries() }
-                    HomeTile(AIcon.TileRadio, "الراديو", Modifier.weight(1f).height(190.dp)) { openRadio() }
+                Row(horizontalArrangement = Arrangement.spacedBy(18.dp), verticalAlignment = Alignment.CenterVertically) {
+                    PlaylistLine(plName, lists.size)
+                    ExpiryPill(acct)
+                }
+                Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    HomeTile(AIcon.TileLive, "البث المباشر", Modifier.weight(1f).fillMaxHeight()) { onLive() }
+                    HomeTile(AIcon.TileMovies, "الأفلام", Modifier.weight(1f).fillMaxHeight()) { onMovies() }
+                    HomeTile(AIcon.TileSeries, "المسلسلات", Modifier.weight(1f).fillMaxHeight()) { onSeries() }
+                    HomeTile(AIcon.TileRadio, "الراديو", Modifier.weight(1f).fillMaxHeight()) { openRadio() }
                 }
                 if (loading) Text("جارٍ التحميل …", color = Accent1, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
@@ -128,7 +130,6 @@ fun SimpleHome(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Pill("تحديث", Modifier.weight(1f)) { refresh() }
                 Pill("تغيير قائمة التشغيل", Modifier.weight(2f)) { settings(9) }
-                Pill("اللغة (AR)", Modifier.weight(1.2f)) { settings(1) }
             }
             Spacer(Modifier.height(8.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -140,7 +141,6 @@ fun SimpleHome(
         } else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
             Pill("تحديث", Modifier.weight(1f)) { refresh() }
             Pill("تغيير قائمة التشغيل", Modifier.weight(1.6f)) { settings(9) }
-            Pill("اللغة (AR)", Modifier.weight(1.1f)) { settings(1) }
             Pill("إعادة عرض TV", Modifier.weight(1.3f)) { (ctx as? Activity)?.recreate() }
             Pill("إعدادات", Modifier.weight(1f)) { onSettings() }
             Pill("معلومات", Modifier.weight(1f)) { settings(19) }
@@ -215,12 +215,9 @@ object RadioCats {
 
 @Composable
 private fun BrandBlock(version: String, portrait: Boolean) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        BrandMark(Modifier.size(if (portrait) 64.dp else 56.dp))
         if (version.isNotEmpty()) Text("الإصدار $version", color = Accent1, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            AppIcon(AIcon.Sparkle, Accent1, size = 22.dp)
-            Text("الخرافي TV", color = Color.White, fontSize = if (portrait) 27.sp else 34.sp, fontWeight = FontWeight.ExtraBold)
-        }
     }
 }
 

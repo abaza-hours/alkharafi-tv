@@ -69,8 +69,8 @@ object Lang {
     val index: Int
         get() {
             ensureLoaded()
-            val c = General.lang
-            return if (c.isBlank()) I18nCore.indexForSystem(Locale.getDefault().language) else I18nCore.CODES.indexOf(c).coerceAtLeast(0)
+            // Follows the device language only (Arabic on an Arabic device, English otherwise); a stored choice never overrides it
+            return I18nCore.indexForSystem(Locale.getDefault().language)
         }
 
     fun code(): String = I18nCore.CODES[index]
