@@ -46,6 +46,7 @@ class MainActivity : ComponentActivity() {
             // Screenshot build only: sample content right away and once more after the first frame
             runCatching { DemoMode.enter() }
             window.decorView.postDelayed({ runCatching { DemoMode.enter() } }, 2500)
+            window.decorView.postDelayed({ runCatching { DemoMode.enter() } }, 6000)
         }
         val pick = Profiles.needsPicker(this)
         if (!pick) AppSettings.init(this)
@@ -257,7 +258,7 @@ private fun AppContent() {
     }
     // Interrupted in the middle of adding last time (crash, power loss): the add screen automatically continues loading
     val resumeAdd = remember { PlaylistStore.pending(ctx)?.autoResume == true }
-    var adding by remember { mutableStateOf(PlaylistStore.savedUrl(ctx) == null || resumeAdd) }
+    var adding by remember { mutableStateOf((PlaylistStore.savedUrl(ctx) == null || resumeAdd) && !DemoMode.active) }
     // Top detail page (Item or PersonRef) plus back stack, so Back retraces Movie → Person → Movie
     var top by remember { mutableStateOf<Any?>(null) }
     val trail = remember { mutableStateListOf<Any>() }

@@ -73,6 +73,8 @@ jobs:
             adb exec-out screencap -p > shots/04-live.png
             adb shell uiautomator dump /sdcard/ui.xml
             adb pull /sdcard/ui.xml shots/04-live.xml
+            adb logcat -d > shots/logcat.txt
+            adb shell pidof com.alkharafi.tv || true
             ls -l shots
 
       - name: Upload screenshots
