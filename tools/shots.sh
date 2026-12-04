@@ -109,6 +109,27 @@ else
   times "stuck before start screen"
 fi
 
+# Same screens at TV dimensions (1920x1080 landscape, 320 dpi), so the layout is checked on a 16:9 screen as well
+adb shell wm size 1920x1080
+adb shell wm density 320
+adb shell am force-stop $PKG
+sleep 2
+adb shell am start -n $ACT
+sleep 10
+shot 05-tv-start.png
+dump shots/05-tv-start.xml || true
+tap "البث المباشر" "Live" || true
+sleep 8
+shot 06-tv-categories.png
+dump shots/06-tv-categories.xml || true
+tap "كل القنوات" "قنوات عربية" "أخبار" || true
+sleep 6
+shot 07-tv-list.png
+dump shots/07-tv-list.xml || true
+adb shell wm size reset
+adb shell wm density reset
+times "after TV size"
+
 adb logcat -d > shots/logcat.txt
 cat shots/timings.txt
 ls -l shots
