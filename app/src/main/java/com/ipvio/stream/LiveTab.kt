@@ -18,6 +18,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -32,6 +33,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
@@ -775,9 +777,15 @@ private fun RowScope.ChannelLineContent(item: Item, epg: List<EpgEntry>, variant
 /** Logo of a channel row. Own composable with plain String parameters, so a focus change of the row skips it (no new image request). */
 @Composable
 private fun ChannelLogo(logo: String?, title: String, size: Dp) {
-    Box(Modifier.size(size).clip(RoundedCornerShape(DS.RadiusS)).background(DS.Overlay2), contentAlignment = Alignment.Center) {
+    Box(
+        Modifier.size(size).clip(RoundedCornerShape(DS.RadiusS))
+            .background(Brush.verticalGradient(listOf(lerp(DS.Overlay2, DS.Gold, 0.18f), DS.Overlay2)))
+            .border(1.dp, DS.Gold.copy(alpha = 0.25f), RoundedCornerShape(DS.RadiusS)),
+        contentAlignment = Alignment.Center
+    ) {
         if (logo != null) AsyncImage(logo, null, Modifier.fillMaxSize().padding(6.dp), contentScale = ContentScale.Fit)
-        else Text(raw = true, text = title.take(2).uppercase(), color = Color.White, fontWeight = FontWeight.Bold)
+        // No logo from the provider: the channel's own initial in gold, never a grey empty box
+        else Text(raw = true, text = title.trim().take(1), color = DS.Gold, fontWeight = FontWeight.ExtraBold, fontSize = (size.value * 0.42f).sp)
     }
 }
 
