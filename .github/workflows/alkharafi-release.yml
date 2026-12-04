@@ -19,12 +19,12 @@ jobs:
   apk:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '21'
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
       - name: Make Gradle wrapper executable
         run: chmod +x gradlew
 
@@ -57,6 +57,16 @@ jobs:
             "${{ steps.version.outputs.code }}" "${{ steps.version.outputs.name }}" "$SHA" > update.json
           cat update.json
 
+      - name: Release notes
+        run: |
+          cat > RELEASE_NOTES.md <<'NOTES'
+          Android IPTV player (Xtream Codes). You enter your own host, username and password; the app ships no channels, films or playlists.
+
+          Modified fork of IPVIO-Stream (GPL-3.0). Source: this repository.
+
+          Install: download AlKharafiTV.apk and open it on the phone, allowing installs from unknown sources. This is a debug-signed build for sideloading.
+          NOTES
+
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -65,17 +75,10 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" AlKharafiTV.apk update.json --clobber
           else
-            gh release create "$TAG" AlKharafiTV.apk update.json \
-              --target "$GITHUB_SHA" \
-              --title "الخرافي TV ${{ steps.version.outputs.name }}" \
-              --notes "Android IPTV player (Xtream Codes). Enter your own host, username and password. The app ships no channels or content.
-
-Modified fork of [IPVIO-Stream](https://github.com/Emrodev/IPVIO-Stream) (GPL-3.0). Source: this repository.
-
-Install: download AlKharafiTV.apk and open it on the phone (allow install from unknown sources). Debug-signed build for sideloading."
+            gh release create "$TAG" AlKharafiTV.apk update.json --target "$GITHUB_SHA" --title "الخرافي TV ${{ steps.version.outputs.name }}" --notes-file RELEASE_NOTES.md
           fi
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: alkharafi-tv-apk
           path: AlKharafiTV.apk
