@@ -52,7 +52,7 @@ object AppUpdate {
      * Each product has its own update channel: A reads the rolling release tagged `update-a`, B reads `update-b`.
      * With two versions published from one repository, "latest" would hand one product the other one's APK.
      */
-    private val CHANNEL: String = if (BuildConfig.VERSION_UI == "B") "update-b" else "update-a"
+    private val CHANNEL: String = "update"
 
     /** Built-in fallback address: the GitHub API of this product's update release. */
     val DEFAULT_URL = "https://api.github.com/repos/abaza-hours/alkharafi-tv/releases/tags/" + CHANNEL

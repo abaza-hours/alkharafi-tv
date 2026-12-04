@@ -174,6 +174,7 @@ fun PosterCard(
     fixedPosterHeight: Dp? = null, onFocus: () -> Unit = {}, titleLines: Int = 1,
     kindBadge: Boolean = true
 ) {
+    val ctx = LocalContext.current
     val st = rememberMetaState(item)
     val m = st.meta
     var f by remember { mutableStateOf(false) }
@@ -192,6 +193,7 @@ fun PosterCard(
     Column(
         modifier.graphicsLayer { scaleX = s; scaleY = s }
             .onFocusChanged { f = it.isFocused; if (it.isFocused) onFocus() }
+            .favKeys { Library.toggleFav(ctx, item.id) }
             .clickable(onClick = onClick)
             // The space below the subtitle belongs to the card: when scrolling to the focused card, the
             // enlarged card (focus) also stays fully in view instead of being cut off at the bottom
@@ -215,7 +217,14 @@ fun PosterCard(
                 // kindBadge = false inside a list whose heading already names the kind (search results)
                 if (item.kind != Kind.SERIES && DeadLinks.isDead(item.url)) Badge("Gestört", DS.Scrim, DS.Gold, AIcon.Warning) else if (kindBadge) Badge(kindLabel(item.kind), DS.Scrim)
             }
-            qualityOf(item)?.let { Box(Modifier.align(Alignment.TopEnd).padding(8.dp)) { QualityBadge(it) } }
+            // Quality and the favourite heart, as on his poster grid
+            Row(Modifier.align(Alignment.TopEnd).padding(8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (Library.isFav(item.id)) Box(
+                    Modifier.size(24.dp).clip(RoundedCornerShape(50)).background(Color(0x99000000)),
+                    contentAlignment = Alignment.Center
+                ) { AppIcon(AIcon.HeartFilled, Accent1, size = 15.dp) }
+                qualityOf(item)?.let { QualityBadge(it) }
+            }
             m?.rating?.let {
                 Box(Modifier.align(Alignment.BottomEnd).padding(8.dp)) {
                     RatingBadge(it)

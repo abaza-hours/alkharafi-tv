@@ -143,7 +143,7 @@ object DS {
     // Text and signal colors
     val TextSoft = Color(0xFFD7DAE5)
     val Danger = Color(0xFFFF6B6B)
-    val Gold = Color(0xFFE8C86A)   // الخرافي TV: the brand gold, so every gold accent in the app is one colour
+    val Gold = Color(0xFFE9B949)   // الخرافي TV: the brand gold, so every gold accent in the app is one colour
 
     // Focus for buttons
     val FocusFill = Color.White

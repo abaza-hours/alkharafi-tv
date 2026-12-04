@@ -24,9 +24,10 @@ object Look {
     const val BRAND_GREEN_HI = 0x86EFAC
     const val BRAND_NAVY = 0x0B0F19
     /** الخرافي TV brand: gold on near-black. Index 6 in [ACCENTS] and 2 in [BGS] carry these values. */
-    const val BRAND_GOLD = 0xC9A227
-    const val BRAND_GOLD_HI = 0xE8C86A
-    const val BRAND_INK = 0x08080B
+    const val BRAND_GOLD = 0xE9B949
+    const val BRAND_GOLD_HI = 0xF6D26B
+    /** Ground colour of the brand theme: navy slate, not near black (his references). */
+    const val BRAND_INK = 0x1B2233
     const val BRAND_ACCENT_IDX = 6
     const val BRAND_BG_IDX = 2
     /** Default: IPVIO green on navy (round 13e: the design colors were removed again). */
@@ -58,7 +59,7 @@ object Look {
     val BGS = listOf(
         BgPreset("IPVIO Navy", BRAND_NAVY, 0x151B2A, 0x1F2739),
         BgPreset("Mitternacht", 0x07080C, 0x12141C, 0x1B1E2A),
-        BgPreset("الخرافي Dark", BRAND_INK, 0x121218, 0x1B1B23),
+        BgPreset("الخرافي Slate", BRAND_INK, 0x232B3B, 0x2B3448),
         BgPreset("Graphit", 0x121316, 0x1C1E24, 0x272A32),
         BgPreset("Tiefblau", 0x070B14, 0x101828, 0x1A2540),
         // New (1.2): backgrounds of the ready-made designs. Only appended at the end so saved numbers stay the same.

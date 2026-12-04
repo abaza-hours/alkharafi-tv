@@ -528,7 +528,7 @@ fun LiveTab(liveAll: List<Item>, groupsAll: Map<String, List<Item>>, favsAll: Li
             if (sel == "HOME" && live.isNotEmpty()) Box(Modifier.weight(2f).fillMaxHeight().padding(end = 24.dp)) {
                 LiveHome(live, genres.filterKeys { it !in HiddenCats.list }, favs, firstChan, onOpen = { ch, l -> ZapContext.list = l; ZapContext.key = "ALL"; onOpen(ch) })
             } else {
-            Column(Modifier.weight(0.9f).fillMaxHeight().padding(end = 24.dp)) {
+            Column(Modifier.weight(if (narrowScreen) 2f else 0.9f).fillMaxHeight().padding(end = if (narrowScreen) 8.dp else 24.dp)) {
                 // Own list: rename and delete clearly visible above the channels (before only via long OK on the list)
                 if (curList != null) Row(
                     Modifier.fillMaxWidth().padding(bottom = 12.dp),
@@ -594,7 +594,8 @@ fun LiveTab(liveAll: List<Item>, groupsAll: Map<String, List<Item>>, favsAll: Li
                             onFocus = { focusTarget = ch; inChannels = true; chanFocusIdx = i; plScope.launch { holdJump(chanState, i) } },
                             variants = variantsOf[ch.id].orEmpty(),
                             favShown = if (sel == FAV_CAT) list else null,
-                            onVariant = { v -> ZapContext.list = list; ZapContext.key = sel; LiveMemory.setSel(ctx, sel); onOpen(v) }
+                            onVariant = { v -> ZapContext.list = list; ZapContext.key = sel; LiveMemory.setSel(ctx, sel); onOpen(v) },
+                            num = i + 1
                         ) {
                             if (addList != null) {
                                 val has = ch.id in addList.ids
@@ -607,7 +608,7 @@ fun LiveTab(liveAll: List<Item>, groupsAll: Map<String, List<Item>>, favsAll: Li
                 }
             }
             // Right: what is on the selected channel
-            Box(Modifier.weight(1.1f).fillMaxHeight().padding(start = dpx(30), end = dpx(60), top = dpx(if (sel == "SEARCH") 70 else 150))) {
+            if (!narrowScreen || sel == "SEARCH") Box(Modifier.weight(1.1f).fillMaxHeight().padding(start = dpx(30), end = dpx(60), top = dpx(if (sel == "SEARCH") 70 else 96))) {
                 if (sel == "SEARCH") Column(Modifier.fillMaxSize()) {
                     // Compact info on top, then the input field directly above the keyboard (the field has room, the info is smaller)
                     Box(Modifier.weight(1f).fillMaxWidth()) { FocusedNowPanel(focusedState, list.firstOrNull(), compact = true) }
@@ -631,7 +632,14 @@ fun LiveTab(liveAll: List<Item>, groupsAll: Map<String, List<Item>>, favsAll: Li
                             firstKey = kbFirst, onFocusChange = {}, onRight = { true }
                         )
                     }
-                } else FocusedNowPanel(focusedState, list.firstOrNull())
+                } else Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(dpx(20))) {
+                    // Preview player of the highlighted channel: a press starts it (his live reference)
+                    LivePreviewCard(focusedState.value ?: list.firstOrNull()) {
+                        val c = focusedState.value ?: list.firstOrNull()
+                        if (c != null) { ZapContext.list = list; ZapContext.key = sel; LiveMemory.setSel(ctx, sel); onOpen(c) }
+                    }
+                    Box(Modifier.weight(1f).fillMaxWidth()) { FocusedNowPanel(focusedState, list.firstOrNull()) }
+                }
             }
                     }
 }
@@ -672,7 +680,8 @@ private fun CatRow(
     Row(
         modifier.fillMaxWidth().clip(shape)
             .graphicsLayer { if (floating) { scaleX = 1.04f; scaleY = 1.04f } }
-            .background(if (floating) Accent2.copy(alpha = 0.30f) else if (f) Color(0x33FFFFFF) else if (selected) Accent1.copy(alpha = 0.16f) else Color.Transparent)
+            .background(if (floating) Accent2.copy(alpha = 0.30f) else if (f) Color(0x33FFFFFF) else if (selected) Accent1.copy(alpha = 0.18f) else Surf.copy(alpha = 0.55f))
+            .border(1.dp, if (selected) Accent1.copy(alpha = 0.45f) else Color(0x1FFFFFFF), shape)
             .onFocusChanged { f = it.isFocused; if (it.isFocused) onFocus() }
             .onPreviewKeyEvent { e ->
                 if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionRight && e.nativeKeyEvent.repeatCount == 0) { onRight(); true } else false
@@ -688,7 +697,7 @@ private fun CatRow(
                 maxLines = 1, overflow = TextOverflow.Ellipsis, raw = raw)
         }
         if (floating) AppIcon(AIcon.Sliders, Accent2, size = 16.dp)
-        else if (count >= 0) Text("$count", color = Muted, fontSize = 13.sp)
+        else if (count >= 0) Text("$count", color = if (selected) Accent1 else Muted, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -702,7 +711,7 @@ private val ROW_DIMS = arrayOf(
 )
 
 @Composable
-private fun ChannelLine(item: Item, modifier: Modifier, inList: ChList?, onNewList: () -> Unit, onFocus: () -> Unit = {}, variants: List<Item> = emptyList(), onVariant: (Item) -> Unit = {}, favShown: List<Item>? = null, onClick: () -> Unit) {
+private fun ChannelLine(item: Item, modifier: Modifier, inList: ChList?, onNewList: () -> Unit, onFocus: () -> Unit = {}, variants: List<Item> = emptyList(), onVariant: (Item) -> Unit = {}, favShown: List<Item>? = null, num: Int = 0, onClick: () -> Unit) {
     var f by remember { mutableStateOf(false) }
     var menu by remember { mutableStateOf(false) }
     Box {
@@ -736,7 +745,7 @@ private fun ChannelLine(item: Item, modifier: Modifier, inList: ChList?, onNewLi
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        ChannelLineContent(item, epg, variants.size, dims)
+        ChannelLineContent(item, epg, variants.size, dims, num)
     }
     }
 }
@@ -747,10 +756,17 @@ private fun ChannelLine(item: Item, modifier: Modifier, inList: ChList?, onNewLi
  * formatting and the favorite, catch-up and dead-link checks do not run again on every focus move.
  */
 @Composable
-private fun RowScope.ChannelLineContent(item: Item, epg: List<EpgEntry>, variantCount: Int, dims: RowDims) {
+private fun RowScope.ChannelLineContent(item: Item, epg: List<EpgEntry>, variantCount: Int, dims: RowDims, num: Int = 0) {
     val nowE = Epg.current(epg)
     val nextE = epg.firstOrNull { nowE != null && it.start >= nowE.end }
     ChannelLogo(item.logo, item.title, dims.logo)
+    // Channel number, as in his channel column
+    if (num > 0) Box(
+        Modifier.clip(RoundedCornerShape(DS.RadiusXs)).background(Color(0x1FFFFFFF))
+            .border(1.dp, Color(0x26FFFFFF), RoundedCornerShape(DS.RadiusXs)).padding(horizontal = 7.dp, vertical = 2.dp)
+    ) {
+        Text(raw = true, text = "$num", color = Muted, fontSize = dims.badge, fontWeight = FontWeight.Bold, maxLines = 1)
+    }
     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(dims.gap)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(raw = true, text = item.title, color = Tok.TextHi, fontSize = dims.title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))

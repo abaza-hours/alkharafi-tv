@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Screenshot run for both products: A (simple) and B (rich), each at phone size and at 1920x1080 TV size.
+# Screenshot run for the one app: phone size and 1920x1080 TV size, start screen, live TV and the poster grid.
 # Seeds the saved playlist and the layout choice so the app boots straight to its start screen.
 # Runs from the repository root inside the android-emulator-runner script. Never fails the run on a missed tap.
 set -u
@@ -60,9 +60,9 @@ sleep 2
 
 : > shots/timings.txt
 
-capture() { # capture <a|b> <package> <label>
+capture() { # capture <label> <package>
   local F="$1" PKG="$2"
-  adb install -r "app/build/outputs/apk/$F/debug/app-$F-debug.apk"
+  adb install -r app/build/outputs/apk/debug/app-debug.apk
   adb shell am force-stop "$PKG"
   adb shell run-as "$PKG" mkdir -p shared_prefs
   adb push tools/prefs-ar.xml /data/local/tmp/prefs-ar.xml >/dev/null
@@ -90,6 +90,16 @@ capture() { # capture <a|b> <package> <label>
     dump "shots/$F-01-start.xml" || true
     times "phone $F (stuck)" "$PKG"
   fi
+  # Films: the poster grid with the year and country rail
+  adb shell am force-stop "$PKG"
+  adb shell am start -n "$PKG/$ACT"
+  sleep 6
+  if waitfor 20 "الأفلام" "Filme"; then
+    tap "الأفلام" "Filme" || true
+    sleep 8
+    shot "$F-06-movies.png"
+    dump "shots/$F-06-movies.xml" || true
+  fi
   # Same app at TV dimensions (1920x1080 landscape, 320 dpi)
   adb shell wm size 1920x1080
   adb shell wm density 320
@@ -105,12 +115,20 @@ capture() { # capture <a|b> <package> <label>
   shot "$F-05-tv-live.png"
   dump "shots/$F-05-tv-live.xml" || true
   times "tv $F" "$PKG"
+  adb shell am force-stop "$PKG"
+  adb shell am start -n "$PKG/$ACT"
+  sleep 6
+  if waitfor 20 "الأفلام" "Filme"; then
+    tap "الأفلام" "Filme" || true
+    sleep 8
+    shot "$F-07-tv-movies.png"
+    dump "shots/$F-07-tv-movies.xml" || true
+  fi
   adb shell wm size reset
   adb shell wm density reset
 }
 
-capture a com.alkharafi.tv.a
-capture b com.alkharafi.tv.b
+capture app com.alkharafi.tv
 
 adb logcat -d > shots/logcat.txt
 ls -l shots

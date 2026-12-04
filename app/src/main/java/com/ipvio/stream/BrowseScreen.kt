@@ -42,6 +42,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -629,6 +630,18 @@ var restoreIdx by remember { mutableIntStateOf(state.focused) }
             }
             Spacer(Modifier.height(2.dp))
             BoxWithConstraints(Modifier.fillMaxSize()) {
+                // His poster-grid reference: year and country down the side, each with its total, then the grid
+                val railWide = maxWidth >= 700.dp && (years.isNotEmpty() || countries.isNotEmpty())
+                Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(18.dp)) {
+                if (railWide) FacetRail(
+                    items = req.items, years = years, countries = countries,
+                    yearFrom = state.yearFrom, yearTo = state.yearTo, country = state.country,
+                    total = req.items.size,
+                    onYear = { f, t -> state.yearFrom = f; state.yearTo = t },
+                    onCountry = { state.country = it },
+                    modifier = Modifier.width(226.dp).fillMaxHeight()
+                )
+                BoxWithConstraints(Modifier.weight(1f).fillMaxHeight()) {
                 if (ready && list.isEmpty()) Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     EmptyState(AIcon.Sliders, "Keine Treffer", "Mit diesen Filtern gibt es hier keine Titel.", action = "Filter zurücksetzen") {
                         runCatching { filterFocus.requestFocus() }
@@ -686,6 +699,8 @@ var restoreIdx by remember { mutableIntStateOf(state.focused) }
                         }
                     }
                     }
+                }
+                }
                 }
             }
         }
@@ -792,5 +807,85 @@ private fun CinemaView(
             }
             }
         }
+    }
+}
+
+/** Totals per year band and per country, counted once per list in the background. */
+private class FacetCounts(val decades: IntArray, val countries: Map<String, Int>)
+
+/** Year bands of the rail; a range of 0 means "no limit" on that side. */
+private val RAIL_YEARS: List<Pair<String, Pair<Int, Int>>> = listOf(
+    "2020 – 2029" to (2020 to 2029), "2010 – 2019" to (2010 to 2019), "2000 – 2009" to (2000 to 2009),
+    "1990 – 1999" to (1990 to 1999), "قبل 1990" to (0 to 1989)
+)
+
+/**
+ * Year and country down the side of the poster grid, each row a slate card with its total on the far side (his reference).
+ * A row filters the list, the same rows the pills above set, so both stay in step.
+ */
+@Composable
+private fun FacetRail(
+    items: List<Item>, years: List<String>, countries: List<Pair<String, String>>,
+    yearFrom: Int, yearTo: Int, country: String?, total: Int,
+    onYear: (Int, Int) -> Unit, onCountry: (String?) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val counts by produceState<FacetCounts?>(null, items) {
+        value = withContext(Dispatchers.Default) {
+            val dec = IntArray(RAIL_YEARS.size)
+            val co = HashMap<String, Int>()
+            for (i in items) {
+                val y = yearOf(i)
+                if (y > 0) for (k in RAIL_YEARS.indices) {
+                    val r = RAIL_YEARS[k].second
+                    if ((r.first == 0 || y >= r.first) && (r.second == 0 || y <= r.second)) dec[k]++
+                }
+                MetaRepo.cached(i)?.countries?.forEach { c -> if (c != "--") co[c] = (co[c] ?: 0) + 1 }
+            }
+            FacetCounts(dec, co)
+        }
+    }
+    val c = counts
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text("السنة", color = Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 2.dp))
+        FacetRow("كل السنوات", total, yearFrom == 0 && yearTo == 0) { onYear(0, 0) }
+        RAIL_YEARS.forEachIndexed { k, band ->
+            val r = band.second
+            val active = yearFrom == r.first && yearTo == r.second
+            FacetRow(band.first, c?.decades?.getOrNull(k) ?: 0, active) { if (active) onYear(0, 0) else onYear(r.first, r.second) }
+        }
+        if (countries.isNotEmpty()) {
+            Spacer(Modifier.height(10.dp))
+            Text("الدولة", color = Muted, fontSize = 13.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(bottom = 2.dp))
+            FacetRow("كل الدول", total, country == null) { onCountry(null) }
+            // The biggest countries first: the long tail stays in the pill menu above
+            val sorted = remember(countries, c) { countries.sortedByDescending { c?.countries?.get(it.first) ?: 0 } }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(bottom = 20.dp)) {
+                    items(sorted.size, key = { sorted[it].first }) { i ->
+                        val (code, name) = sorted[i]
+                        FacetRow(name, c?.countries?.get(code) ?: 0, country == code) { onCountry(if (country == code) null else code) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun FacetRow(label: String, count: Int, active: Boolean, onClick: () -> Unit) {
+    var f by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(10.dp)
+    Row(
+        Modifier.fillMaxWidth().clip(shape)
+            .background(if (active) Accent1.copy(alpha = 0.18f) else if (f) Color(0x33FFFFFF) else Surf.copy(alpha = 0.55f))
+            .border(1.dp, if (active) Accent1.copy(alpha = 0.45f) else Color(0x1FFFFFFF), shape)
+            .onFocusChanged { f = it.isFocused }
+            .clickable(onClick = onClick)
+            .padding(horizontal = 12.dp, vertical = 9.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(label, color = Color.White, fontSize = 14.sp, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+        Text("$count", color = if (active) Accent1 else Muted, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
     }
 }

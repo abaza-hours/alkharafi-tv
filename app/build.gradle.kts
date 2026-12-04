@@ -36,8 +36,8 @@ android {
         minSdk = 24
         targetSdk = 37
         // Raise both for every release; the GitHub release tag must match versionName (e.g. tag "v1.1").
-        versionCode = 3
-        versionName = "1.2"
+        versionCode = 4
+        versionName = "1.3"
         // Name under the icon; the debug build overrides it (see buildTypes)
         manifestPlaceholders["appLabel"] = "الخرافي TV"
 
@@ -47,24 +47,6 @@ android {
         buildConfigField("String", "GOOGLE_CLIENT_SECRET", "\"${secretId("GOOGLE_CLIENT_SECRET")}\"")
         // Trakt API application (T-031, PKCE: no client secret is issued): empty until set in secrets.properties or as an environment variable
         buildConfigField("String", "TRAKT_CLIENT_ID", "\"${secretId("TRAKT_CLIENT_ID")}\"")
-    }
-
-    // Two products from one codebase (الخرافي TV A and B): own applicationId and own label each, so both install
-    // side by side and can be compared on the same phone. BuildConfig.VERSION_UI tells the app which shell it is.
-    flavorDimensions += "version"
-    productFlavors {
-        create("a") {
-            dimension = "version"
-            applicationId = "com.alkharafi.tv.a"
-            manifestPlaceholders["appLabel"] = "الخرافي TV A"
-            buildConfigField("String", "VERSION_UI", "\"A\"")
-        }
-        create("b") {
-            dimension = "version"
-            applicationId = "com.alkharafi.tv.b"
-            manifestPlaceholders["appLabel"] = "الخرافي TV B"
-            buildConfigField("String", "VERSION_UI", "\"B\"")
-        }
     }
 
     signingConfigs {

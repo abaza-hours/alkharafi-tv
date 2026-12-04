@@ -6,6 +6,7 @@ import androidx.compose.animation.core.AnimationVector1D
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -85,11 +87,11 @@ private class BackdropFade(val item: Item, val alpha: Animatable<Float, Animatio
 private fun BackdropTint(c: Item, modifier: Modifier) {
     Box(modifier) {
         val col = colorFor(c)
-        Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(col.copy(alpha = 0.55f), Color.Transparent), radius = 1400f, center = androidx.compose.ui.geometry.Offset(1500f, 380f))))
-        Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(lerp(col, Color.White, 0.2f).copy(alpha = 0.22f), Color.Transparent), radius = 900f, center = androidx.compose.ui.geometry.Offset(1900f, 900f))))
+        Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(col.copy(alpha = 0.22f), Color.Transparent), radius = 1400f, center = androidx.compose.ui.geometry.Offset(1500f, 380f))))
+        Box(Modifier.fillMaxSize().background(Brush.radialGradient(listOf(lerp(col, Color.White, 0.2f).copy(alpha = 0.10f), Color.Transparent), radius = 900f, center = androidx.compose.ui.geometry.Offset(1900f, 900f))))
         if (c.logo != null) AsyncImage(
             c.logo, null,
-            Modifier.align(Alignment.TopEnd).padding(top = dpx(60), end = dpx(80)).size(dpx(360)).graphicsLayer { alpha = 0.12f },
+            Modifier.align(Alignment.TopEnd).padding(top = dpx(60), end = dpx(80)).size(dpx(360)).graphicsLayer { alpha = 0.05f },
             contentScale = ContentScale.Fit
         )
     }
@@ -113,11 +115,11 @@ fun LiveNowPanel(ch: Item?, modifier: Modifier = Modifier, compact: Boolean = fa
             }
             // Compact (channel search): smaller title and a short description so the input field above the keyboard has room
             Text(raw = true, text = nowE?.title ?: c.title, color = Tok.TextHi,
-                fontSize = spx(if (compact) 34 else 68), lineHeight = spx(if (compact) 36 else 70),
+                fontSize = spx(if (compact) 30 else 40), lineHeight = spx(if (compact) 34 else 46),
                 fontWeight = FontWeight.ExtraBold, letterSpacing = (if (compact) -0.5 else -1.2).sp,
                 maxLines = if (compact) 1 else 2, overflow = TextOverflow.Ellipsis)
             nowE?.desc?.takeIf { it.isNotBlank() }?.let {
-                Text(raw = true, text = it, color = Tok.TextMid, fontSize = spx(if (compact) 16 else 21), lineHeight = spx(if (compact) 22 else 30),
+                Text(raw = true, text = it, color = Tok.TextMid, fontSize = spx(if (compact) 15 else 18), lineHeight = spx(if (compact) 21 else 26),
                     maxLines = if (compact) 2 else 3, overflow = TextOverflow.Ellipsis)
             }
             if (nowE != null) {
@@ -144,6 +146,42 @@ fun LiveNowPanel(ch: Item?, modifier: Modifier = Modifier, compact: Boolean = fa
                 }
             }
             if (loaded != null && nowE == null && epg.isEmpty()) Text("Für diesen Sender gibt es kein Programm.", color = Muted, fontSize = spx(18))
+        }
+    }
+}
+
+
+/**
+ * The preview player of the live screen: a 16:9 slate frame with a thin light border that holds the logo of the
+ * highlighted channel, with the channel name and a "معاينة" label under the frame. Pressing it starts the channel.
+ */
+@Composable
+fun LivePreviewCard(ch: Item?, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
+    if (ch == null) return
+    val shape = RoundedCornerShape(dpx(14))
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(dpx(12))) {
+        Box(
+            Modifier.fillMaxWidth().aspectRatio(16f / 9f).clip(shape)
+                .background(Surf)
+                .border(1.dp, Color(0x33FFFFFF), shape)
+                .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier),
+            contentAlignment = Alignment.Center
+        ) {
+            if (ch.logo != null) AsyncImage(ch.logo, null, Modifier.fillMaxSize().padding(dpx(46)), contentScale = ContentScale.Fit)
+            else Text(raw = true, text = ch.title.trim().take(1), color = Color.White, fontSize = spx(64), fontWeight = FontWeight.ExtraBold)
+            // Label in the corner, so the frame reads as a preview and not as a broken picture
+            Row(
+                Modifier.align(Alignment.TopEnd).padding(dpx(14)).clip(RoundedCornerShape(dpx(8)))
+                    .background(Color(0x66000000)).padding(horizontal = dpx(10), vertical = dpx(5)),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dpx(7))
+            ) {
+                AppIcon(AIcon.Play, Color.White, size = dpx(14))
+                Text("معاينة", color = Color.White, fontSize = spx(13), fontWeight = FontWeight.SemiBold)
+            }
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(dpx(10))) {
+            Text(raw = true, text = ch.title, color = Tok.TextHi, fontSize = spx(20), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+            Text(raw = true, text = ch.group, color = Muted, fontSize = spx(14), maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

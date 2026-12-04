@@ -573,14 +573,7 @@ private fun AppContent() {
             // الخرافي TV: the start screen appears as soon as a playlist is saved, not after it has been downloaded and parsed.
             // It shows its own "جارٍ التحميل …" line while the channels arrive, so the first thing the user sees is the app.
             if (tab == MenuLogic.HOME && (all.isNotEmpty() || PlaylistStore.lists.isNotEmpty())) {
-                if (BuildConfig.VERSION_UI == "B") RichHome(
-                    all = all,
-                    onLive = { goTab(3) },
-                    onMovies = { openTypeCats = 1 },
-                    onSeries = { openTypeCats = 2 },
-                    onSettings = { goTab(MenuLogic.SETTINGS) },
-                    onOpen = open
-                ) else SimpleHome(
+                SimpleHome(
                     loading = PlaylistStore.loading,
                     onLive = { goTab(3) },
                     onMovies = { openTypeCats = 1 },
