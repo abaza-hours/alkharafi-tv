@@ -73,12 +73,13 @@ sleep 1
 tap "كلمة المرور" "Password" || true
 adb shell input text "demo"
 sleep 1
-adb shell input keyevent KEYCODE_BACK
+# Dismiss the soft keyboard by tapping the title area; BACK would leave the screen (or the app) instead
+adb shell input tap 360 250
 sleep 2
 shot 02-filled.png
 
 tap "إضافة" "Add" || true
-if waitfor 30 "قنوات" "Live"; then
+if waitfor 30 "قائمة التشغيل الحالية" "البث المباشر"; then
   sleep 2
   shot 03-home.png
   dump shots/03-home.xml || true

@@ -200,6 +200,13 @@ fun AddPlaylistScreen(onDone: () -> Unit) {
                     }
                 }
             } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Field(user, { user = it }, "Benutzername", Modifier.weight(1f))
+                    Field(pass, { pass = it }, "Passwort", Modifier.weight(1f), password = !showPass)
+                }
+                Row(Modifier.padding(horizontal = 8.dp, vertical = 5.dp)) {
+                    FocusButton(if (showPass) "Passwort verbergen" else "Passwort anzeigen", compact = true) { showPass = !showPass }
+                }
                 // الخرافي TV: hosts built into the app (see HostList.kt), chosen by number; "يدوي" is the free text field
                 val embedded = remember { HostList.available() }
                 if (embedded.isNotEmpty()) {
@@ -218,13 +225,6 @@ fun AddPlaylistScreen(onDone: () -> Unit) {
                             }
                         }
                     }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Field(user, { user = it }, "Benutzername", Modifier.weight(1f))
-                    Field(pass, { pass = it }, "Passwort", Modifier.weight(1f), password = !showPass)
-                }
-                Row(Modifier.padding(horizontal = 8.dp, vertical = 5.dp)) {
-                    FocusButton(if (showPass) "Passwort verbergen" else "Passwort anzeigen", compact = true) { showPass = !showPass }
                 }
                 // الخرافي TV: a built-in host is shown by its number only - the address never appears on screen
                 val builtin = HostList.label(host)
