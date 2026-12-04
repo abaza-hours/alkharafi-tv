@@ -573,6 +573,8 @@ private fun AppContent() {
                 onLive = { goTab(3) },
                 onMovies = { openTypeCats = 1 },
                 onSeries = { openTypeCats = 2 },
+                // الخرافي TV: the provider's own radio category (empty map = no radio, the tile stays hidden)
+                onRadio = { m -> cats = CatReq("راديو", emptyMap(), m, SORT_NEW) },
                 onSettings = { goTab(MenuLogic.SETTINGS) }
             ) else HomeScreen(
                 tab = tab, onTab = { goTab(it) }, states = states,
