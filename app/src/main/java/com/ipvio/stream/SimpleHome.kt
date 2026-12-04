@@ -82,6 +82,12 @@ fun SimpleHome(
             .padding(horizontal = if (portrait) 16.dp else 40.dp, vertical = if (portrait) 14.dp else 22.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
+        // The header block and the tiles share the free height evenly, so the screen has no empty band
+        Column(
+            Modifier.weight(1f).fillMaxWidth(),
+            verticalArrangement = Arrangement.SpaceEvenly,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
         // 1. Brand line, version small beside it
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             AppIcon(AIcon.Sparkle, Accent2, size = 18.dp)
@@ -122,19 +128,16 @@ fun SimpleHome(
 
         // 4. Four big tiles: live, movies, series, radio
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (portrait) 8.dp else 14.dp)) {
-            HomeTile(AIcon.Live, "البث المباشر", Modifier.weight(1f)) { onLive() }
-            HomeTile(AIcon.Play, "الأفلام", Modifier.weight(1f)) { onMovies() }
-            HomeTile(AIcon.Lists, "المسلسلات", Modifier.weight(1f)) { onSeries() }
-            if (radio.isNotEmpty()) HomeTile(AIcon.Music, "الراديو", Modifier.weight(1f)) { onRadio(radio) }
-            // Without a radio category the row keeps its four-slot rhythm instead of showing an empty screen
-            if (radio.isEmpty()) Spacer(Modifier.weight(1f))
+            HomeTile(AIcon.Live, "البث المباشر", Modifier.weight(1f), portrait) { onLive() }
+            HomeTile(AIcon.Play, "الأفلام", Modifier.weight(1f), portrait) { onMovies() }
+            HomeTile(AIcon.Lists, "المسلسلات", Modifier.weight(1f), portrait) { onSeries() }
+            if (radio.isNotEmpty()) HomeTile(AIcon.Music, "الراديو", Modifier.weight(1f), portrait) { onRadio(radio) }
         }
         if (loading) {
             Spacer(Modifier.height(10.dp))
             Text("جارٍ التحميل …", color = Accent2, fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         }
-
-        Spacer(Modifier.weight(1f))
+        }
 
         // 5. One row of small buttons: refresh, playlist, language, settings, info, exit
         Row(
@@ -163,15 +166,15 @@ fun SimpleHome(
 private val HairGold = Color(0x40E8C86A)
 
 @Composable
-private fun HomeTile(icon: AIcon, label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+private fun HomeTile(icon: AIcon, label: String, modifier: Modifier = Modifier, portraitTiles: Boolean = true, onClick: () -> Unit) {
     Column(
-        modifier.aspectRatio(1f).clip(RoundedCornerShape(18.dp)).background(Surf)
+        modifier.aspectRatio(if (portraitTiles) 0.82f else 1.5f).clip(RoundedCornerShape(18.dp)).background(Surf)
             .border(1.dp, HairGold, RoundedCornerShape(18.dp)).clickable { onClick() },
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
     ) {
-        AppIcon(icon, Accent2, size = 34.dp)
-        Spacer(Modifier.height(10.dp))
-        Text(label, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        AppIcon(icon, Accent2, size = 40.dp)
+        Spacer(Modifier.height(12.dp))
+        Text(label, color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
