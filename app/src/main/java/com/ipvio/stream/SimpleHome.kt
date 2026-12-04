@@ -97,12 +97,12 @@ fun SimpleHome(
                 ExpiryPill(acct)
                 Spacer(Modifier.height(2.dp))
                 Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    HomeTile(AIcon.Live, "البث المباشر", Modifier.weight(1f).fillMaxHeight()) { onLive() }
-                    HomeTile(AIcon.Play, "الأفلام", Modifier.weight(1f).fillMaxHeight()) { onMovies() }
+                    HomeTile(AIcon.TileLive, "البث المباشر", Modifier.weight(1f).fillMaxHeight()) { onLive() }
+                    HomeTile(AIcon.TileMovies, "الأفلام", Modifier.weight(1f).fillMaxHeight()) { onMovies() }
                 }
                 Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    HomeTile(AIcon.Lists, "المسلسلات", Modifier.weight(1f).fillMaxHeight()) { onSeries() }
-                    HomeTile(AIcon.Music, "الراديو", Modifier.weight(1f).fillMaxHeight()) { openRadio() }
+                    HomeTile(AIcon.TileSeries, "المسلسلات", Modifier.weight(1f).fillMaxHeight()) { onSeries() }
+                    HomeTile(AIcon.TileRadio, "الراديو", Modifier.weight(1f).fillMaxHeight()) { openRadio() }
                 }
                 if (loading) Text("جارٍ التحميل …", color = Accent1, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }
@@ -113,10 +113,10 @@ fun SimpleHome(
                 PlaylistLine(plName, lists.size)
                 ExpiryPill(acct)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    HomeTile(AIcon.Live, "البث المباشر", Modifier.weight(1f).height(190.dp)) { onLive() }
-                    HomeTile(AIcon.Play, "الأفلام", Modifier.weight(1f).height(190.dp)) { onMovies() }
-                    HomeTile(AIcon.Lists, "المسلسلات", Modifier.weight(1f).height(190.dp)) { onSeries() }
-                    HomeTile(AIcon.Music, "الراديو", Modifier.weight(1f).height(190.dp)) { openRadio() }
+                    HomeTile(AIcon.TileLive, "البث المباشر", Modifier.weight(1f).height(190.dp)) { onLive() }
+                    HomeTile(AIcon.TileMovies, "الأفلام", Modifier.weight(1f).height(190.dp)) { onMovies() }
+                    HomeTile(AIcon.TileSeries, "المسلسلات", Modifier.weight(1f).height(190.dp)) { onSeries() }
+                    HomeTile(AIcon.TileRadio, "الراديو", Modifier.weight(1f).height(190.dp)) { openRadio() }
                 }
                 if (loading) Text("جارٍ التحميل …", color = Accent1, fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
             }

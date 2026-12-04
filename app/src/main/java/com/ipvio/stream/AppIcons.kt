@@ -34,7 +34,9 @@ enum class AIcon {
     Sparkle, Music, Tag, Live, Download, Person, Lock, Storage, Pulse, Backspace, History,
     Tomato, Rewind, FastForward, Catchup, Eye, EyeOff, Globe,
     // Round 14
-    Edit, Heart, HeartFilled, Sliders, Layers
+    Edit, Heart, HeartFilled, Sliders, Layers,
+    // Start screen tiles: live TV, films, series, radio
+    TileLive, TileMovies, TileSeries, TileRadio
 }
 
 @Composable
@@ -139,6 +141,28 @@ private fun DrawScope.eye(c: Color, u: Float) {
 private fun DrawScope.drawAIcon(icon: AIcon, c: Color) {
     val u = size.minDimension / 24f
     when (icon) {
+        AIcon.TileLive -> {   // TV set with two antenna lines
+            poly(c, u, 1.7f, true, 3f, 8f, 21f, 8f, 21f, 19f, 3f, 19f)
+            l(c, u, 12f, 8f, 7.5f, 3.5f, 1.7f); l(c, u, 12f, 8f, 16.5f, 3.5f, 1.7f)
+            fillPoly(c, u, 10f, 11.5f, 10f, 15.5f, 14f, 13.5f)
+        }
+        AIcon.TileMovies -> {   // film clapper
+            poly(c, u, 1.7f, true, 3f, 10f, 21f, 10f, 21f, 20f, 3f, 20f)
+            poly(c, u, 1.7f, true, 3f, 5f, 21f, 5f, 21f, 10f, 3f, 10f)
+            l(c, u, 8f, 5f, 6f, 10f, 1.7f); l(c, u, 13f, 5f, 11f, 10f, 1.7f); l(c, u, 18f, 5f, 16f, 10f, 1.7f)
+            fillPoly(c, u, 10f, 12.8f, 10f, 17.5f, 14.5f, 15.1f)
+        }
+        AIcon.TileSeries -> {   // two stacked screens
+            poly(c, u, 1.7f, false, 7f, 4f, 7f, 3f, 21f, 3f, 21f, 14f, 20f, 14f)
+            poly(c, u, 1.7f, true, 3f, 7f, 17f, 7f, 17f, 20f, 3f, 20f)
+            fillPoly(c, u, 8.5f, 10.5f, 8.5f, 16.5f, 13f, 13.5f)
+        }
+        AIcon.TileRadio -> {   // radio set with antenna
+            poly(c, u, 1.7f, true, 3f, 9f, 21f, 9f, 21f, 20f, 3f, 20f)
+            l(c, u, 7f, 9f, 17f, 3.5f, 1.7f)
+            drawCircle(c, radius = 3f * u, center = Offset(8.5f * u, 14.5f * u), style = Stroke(width = 1.7f * u))
+            l(c, u, 14f, 12.5f, 18f, 12.5f, 1.7f); l(c, u, 14f, 16.5f, 18f, 16.5f, 1.7f)
+        }
         AIcon.Play -> fillPoly(c, u, 8f, 5.5f, 18.5f, 12f, 8f, 18.5f)
         AIcon.Star -> { val p = star(u); drawPath(p, c); drawPath(p, c, style = Stroke(width = 1.4f * u, join = StrokeJoin.Round)) }
         AIcon.StarOutline -> drawPath(star(u), c, style = Stroke(width = 1.9f * u, cap = StrokeCap.Round, join = StrokeJoin.Round))
