@@ -176,7 +176,9 @@ private suspend fun catReqOf(ctx: Context, tab: Int, data: HomeData): CatReq {
     val imported = ImportedLists.groups(ctx, if (tab == 1) Kind.MOVIE else Kind.SERIES, data.byId)
     val prov = if (tab == 1) data.movieP else data.seriesP
     val vodNoun = if (tab == 1) "Filme" else "Serien"
-    return CatReq("$vodNoun · Kategorien", imported + g, imported + prov, SORT_NEW, area = if (tab == 1) CatOrder.MOVIE else CatOrder.SERIES)
+    // الخرافي TV: the provider's categories are the only structure. The app's own groups (genre detection, imported
+    // lists, "recent"/"my list" entries) are not offered here any more - the categories page shows [provider] verbatim.
+    return CatReq(vodNoun, emptyMap(), prov, SORT_NEW, area = if (tab == 1) CatOrder.MOVIE else CatOrder.SERIES)
 }
 
 /**

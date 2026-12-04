@@ -49,6 +49,8 @@ fun AddPlaylistScreen(onDone: () -> Unit) {
     // الخرافي TV: this build is for Xtream Codes logins, so that tab is selected first when there is no
     // playlist to resume (M3U and Stalker stay one tap away)
     var xtream by remember { mutableStateOf(pendX != null || pend == null) }
+    // الخرافي TV: the Xtream login is the screen. M3U and Stalker are one tap away behind a single secondary link.
+    var otherWays by remember { mutableStateOf(pendX == null && pend != null) }
     // Round 20: Stalker portal (portal address + MAC address)
     val pendS = remember { pend?.url?.let { StalkerLogic.parse(it) } }
     var stalker by remember { mutableStateOf(pendS != null) }
@@ -183,10 +185,18 @@ fun AddPlaylistScreen(onDone: () -> Unit) {
                     color = Muted, fontSize = 12.sp, lineHeight = 16.sp)
             }
             // The padding sits inside the scrolling row: an enlarged (focused) button must not be cut off at its edge
-            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                FocusButton("M3U-Link", Modifier.focusRequester(startFocus), primary = !xtream && !stalker, compact = true) { xtream = false; stalker = false }
-                FocusButton("Xtream-Login", primary = xtream && !stalker, compact = true) { xtream = true; stalker = false }
-                FocusButton("Stalker-Portal", primary = stalker, compact = true) { stalker = true; xtream = false }
+            // الخرافي TV: one decision on this screen. Server, user and password are the form; the other two ways in
+            // (M3U link, Stalker portal) sit behind one secondary link instead of three competing tabs.
+            if (xtream && !stalker && !otherWays) {
+                Row(Modifier.padding(horizontal = 8.dp)) {
+                    FocusButton("Anderer Weg: M3U-Link oder Stalker-Portal", Modifier.focusRequester(startFocus), compact = true) { otherWays = true }
+                }
+            } else {
+                Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    FocusButton("M3U-Link", Modifier.focusRequester(startFocus), primary = !xtream && !stalker, compact = true) { xtream = false; stalker = false }
+                    FocusButton("Xtream-Login", primary = xtream && !stalker, compact = true) { xtream = true; stalker = false; otherWays = false }
+                    FocusButton("Stalker-Portal", primary = stalker, compact = true) { stalker = true; xtream = false }
+                }
             }
             if (stalker) {
                 Field(portal, { portal = it }, "Portal-Adresse (z. B. http://portal.tld:8080/c/)")
@@ -221,11 +231,14 @@ fun AddPlaylistScreen(onDone: () -> Unit) {
                 Row(Modifier.padding(horizontal = 8.dp, vertical = 5.dp)) {
                     FocusButton(if (showPass) "Passwort verbergen" else "Passwort anzeigen", compact = true) { showPass = !showPass }
                 }
-                BackupFields(backups)
-                Row(Modifier.padding(horizontal = 8.dp, vertical = 5.dp)) {
-                    FocusButton("+ Backup-Server", compact = true) { backups.add("") }
+                // Backup servers are an advanced detail: only on the secondary path, never on the plain login form
+                if (otherWays) {
+                    BackupFields(backups)
+                    Row(Modifier.padding(horizontal = 8.dp, vertical = 5.dp)) {
+                        FocusButton("+ Backup-Server", compact = true) { backups.add("") }
+                    }
+                    Text(BACKUP_HINT, color = Muted, fontSize = 15.sp)
                 }
-                Text(BACKUP_HINT, color = Muted, fontSize = 15.sp)
             }
             PlaylistStore.error?.let { Text(it, color = DS.Danger, fontSize = 14.sp, lineHeight = 18.sp) }
             // #90: some providers reject the VLC user-agent (403); this playlist can send the app's own identifier instead

@@ -26,7 +26,8 @@ object MobilePrefs {
     }
 
     fun apply(a: Activity) {
-        landscape = a.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("landscape", true)
+        // الخرافي TV: phones start in portrait (the app follows the device orientation); landscape stays a setting
+        landscape = a.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getBoolean("landscape", false)
         if (!isMobile(a)) return
         a.requestedOrientation = if (landscape) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
     }

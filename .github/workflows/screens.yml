@@ -1,0 +1,83 @@
+name: Screens
+
+# Builds the app and takes real screenshots on an emulator, so a screen is seen before it ships.
+# Runs on the redesign branch and on demand; publishes nothing.
+
+on:
+  push:
+    branches: [ redesign ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  screens:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Make Gradle wrapper executable
+        run: chmod +x gradlew
+
+      - name: Build debug APK
+        run: ./gradlew --no-daemon assembleDebug
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Screenshots on the emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          profile: pixel_5
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: |
+            set -x
+            mkdir -p shots
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb shell monkey -p com.alkharafi.tv -c android.intent.category.LAUNCHER 1
+            sleep 14
+            adb exec-out screencap -p > shots/01-login.png
+            tap_text() {
+              adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+              adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
+              COORDS=$(python3 tools/tap.py /tmp/ui.xml "$1")
+              echo "tap '$1' -> $COORDS"
+              if [ -n "$COORDS" ]; then adb shell input tap $COORDS; fi
+              sleep 1
+            }
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml shots/01-login.xml >/dev/null 2>&1
+            tap_text "Weiter ohne Playlist"
+            sleep 10
+            adb exec-out screencap -p > shots/02-home.png
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml shots/02-home.xml >/dev/null 2>&1
+            tap_text "أفلام"
+            sleep 8
+            adb exec-out screencap -p > shots/03-movies.png
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml shots/03-movies.xml >/dev/null 2>&1
+            adb shell input keyevent KEYCODE_BACK
+            sleep 4
+            tap_text "قنوات"
+            sleep 8
+            adb exec-out screencap -p > shots/04-live.png
+            adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml shots/04-live.xml >/dev/null 2>&1
+            ls -l shots
+
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screens
+          path: shots/
+          if-no-files-found: warn
