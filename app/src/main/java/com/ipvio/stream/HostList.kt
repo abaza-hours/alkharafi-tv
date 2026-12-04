@@ -13,11 +13,11 @@ package com.ipvio.stream
 object HostList {
     /** Host 1 to Host 5. Example: "http://example.com:8080" */
     val HOSTS: List<String> = listOf(
-        "", // Host 1
-        "", // Host 2
-        "", // Host 3
-        "", // Host 4
-        "", // Host 5
+        "http://djive.qwerlo.com:80",     // Host 1
+        "http://nasa.fwceg.com:80",       // Host 2
+        "http://fdldj.nexovix.org:80",    // Host 3
+        "http://m0loo.xelvia.org:80",     // Host 4
+        "http://8qoj6.streamzaty.com:80", // Host 5
     )
 
     /** The filled slots as (number, url), 1-based. */
