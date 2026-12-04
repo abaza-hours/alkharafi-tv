@@ -74,9 +74,8 @@ private val CATS = listOf(
     Cat(AIcon.Live, "Sports Hub", "Sportarten, Wettbewerbe, Hinweise, Bereiche"),
     Cat(AIcon.Info, "Über الخرافي TV", "Version, Quellen, Updates"),
     // Resets every settings tab at once (each tab 0..8 has its own reset for just that tab)
-    Cat(AIcon.Warning, "Alles zurücksetzen", "Alle Einstellungen auf Standard"),
-    // Donate is always the very last entry
-    Cat(AIcon.HeartFilled, "Spende", "Unterstütze الخرافي TV")
+    Cat(AIcon.Warning, "Alles zurücksetzen", "Alle Einstellungen auf Standard")
+    // الخرافي TV: the donation entry is removed - no support or donation links in the app
 )
 
 /** Open a settings page directly (e.g. profile circle at the top with only one profile: page "Profiles"). */
@@ -176,7 +175,7 @@ fun SettingsHub(onAdd: () -> Unit, reload: () -> Unit) {
                 SettingsNav.SPORT -> SportSettingsPage(ctx)
                 19 -> AboutPage(ctx)
                 SettingsNav.RESET_ALL -> ResetAllPage(ctx)
-                SettingsNav.RESET_ALL + 1 -> DonateSection(ctx)
+                // الخرافي TV: no donation page (SettingsNav.RESET_ALL + 1 used to be the donate section)
             }
             // Every settings tab ends with a way back to the defaults. It resets only the settings of the tab that is open.
             if (SettingsResetLogic.hasReset(page)) {
