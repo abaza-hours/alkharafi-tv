@@ -64,13 +64,13 @@ waitfor 20 "إضافة" "Add" || true
 shot 01-login.png
 dump shots/01-login.xml || true
 
-tap "الخادم" "Server" || true
+WIDE=1 tap "الخادم" "Server" || true
 adb shell input text "http://10.0.2.2:8000"
 sleep 1
-tap "اسم المستخدم" "Username" || true
+WIDE=1 tap "اسم المستخدم" "Username" || true
 adb shell input text "demo"
 sleep 1
-tap "كلمة المرور" "Password" || true
+WIDE=1 tap "كلمة المرور" "Password" || true
 adb shell input text "demo"
 sleep 1
 # Dismiss the soft keyboard by tapping the title area; BACK would leave the screen (or the app) instead
