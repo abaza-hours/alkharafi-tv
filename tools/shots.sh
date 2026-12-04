@@ -72,6 +72,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 adb shell am force-stop $PKG
 adb shell run-as $PKG mkdir -p shared_prefs
 adb push tools/prefs-ar.xml /data/local/tmp/prefs-ar.xml
+adb push tools/prefs-tv.xml /data/local/tmp/prefs-tv.xml
 adb shell run-as $PKG cp /data/local/tmp/prefs-ar.xml shared_prefs/ipvio_general.xml
 # Seed the saved playlist so the app boots straight to the start screen
 adb push tools/prefs-playlist.xml /data/local/tmp/prefs-playlist.xml
@@ -128,6 +129,7 @@ fi
 adb shell wm size 1920x1080
 adb shell wm density 320
 adb shell am force-stop $PKG
+adb shell run-as $PKG cp /data/local/tmp/prefs-tv.xml shared_prefs/ipvio_general.xml
 sleep 2
 adb shell am start -n $ACT
 sleep 10

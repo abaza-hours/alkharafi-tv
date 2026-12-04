@@ -165,6 +165,22 @@ fun AddPlaylistScreen(onDone: () -> Unit) {
                 }
                 Text("Anmelden", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
             }
+            // الخرافي TV: mobile or TV layout, chosen before the first login and changeable later in settings
+            val uiMode = remember { mutableIntStateOf(UiMode.saved(ctx)) }
+            Column(Modifier.padding(horizontal = 8.dp, vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text("طريقة العرض", color = Muted, fontSize = 11.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FocusButton("موبايل", primary = uiMode.intValue == UiMode.MOBILE, compact = true) {
+                        uiMode.intValue = UiMode.MOBILE; UiMode.set(ctx, UiMode.MOBILE)
+                    }
+                    FocusButton("تلفاز", primary = uiMode.intValue == UiMode.TV, compact = true) {
+                        uiMode.intValue = UiMode.TV; UiMode.set(ctx, UiMode.TV)
+                    }
+                    FocusButton("تلقائي", primary = uiMode.intValue == UiMode.AUTO, compact = true) {
+                        uiMode.intValue = UiMode.AUTO; UiMode.set(ctx, UiMode.AUTO)
+                    }
+                }
+            }
             // The padding sits inside the scrolling row: an enlarged (focused) button must not be cut off at its edge
             // الخرافي TV: one decision on this screen. Server, user and password are the form; the other two ways in
             // (M3U link, Stalker portal) sit behind one secondary link instead of three competing tabs.
