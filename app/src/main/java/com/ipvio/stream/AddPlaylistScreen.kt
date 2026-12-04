@@ -46,7 +46,9 @@ fun AddPlaylistScreen(onDone: () -> Unit) {
     // Last entered playlist that has not finished loading (crash, power loss, abort): prefill
     val pend = remember { PlaylistStore.pending(ctx) }
     val pendX = remember { pend?.let { LoadLogic.xtreamParts(it.url) } }
-    var xtream by remember { mutableStateOf(pendX != null) }
+    // الخرافي TV: this build is for Xtream Codes logins, so that tab is selected first when there is no
+    // playlist to resume (M3U and Stalker stay one tap away)
+    var xtream by remember { mutableStateOf(pendX != null || pend == null) }
     // Round 20: Stalker portal (portal address + MAC address)
     val pendS = remember { pend?.url?.let { StalkerLogic.parse(it) } }
     var stalker by remember { mutableStateOf(pendS != null) }
