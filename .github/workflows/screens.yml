@@ -45,6 +45,9 @@ jobs:
           script: |
             mkdir -p shots
             adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb shell run-as com.alkharafi.tv mkdir -p shared_prefs
+            adb push tools/prefs-ar.xml /data/local/tmp/prefs-ar.xml
+            adb shell run-as com.alkharafi.tv cp /data/local/tmp/prefs-ar.xml shared_prefs/ipvio_general.xml
             adb shell am start -n com.alkharafi.tv/com.ipvio.stream.MainActivity
             sleep 18
             adb exec-out screencap -p > shots/01-login.png

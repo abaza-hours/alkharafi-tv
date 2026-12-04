@@ -43,8 +43,9 @@ class MainActivity : ComponentActivity() {
         TlsFallback.init(this)   // #69: hosts the user agreed to (ipvio_tls)
         // Screenshot build only: "adb shell am start -e alkharafi_demo 1" opens the sample content, no UI for this
         if (intent?.getBooleanExtra("alkharafi_demo", false) == true) {
-            // after the first frame, so the playlist store is ready
-            window.decorView.postDelayed({ runCatching { DemoMode.enter() } }, 1500)
+            // Screenshot build only: sample content right away and once more after the first frame
+            runCatching { DemoMode.enter() }
+            window.decorView.postDelayed({ runCatching { DemoMode.enter() } }, 2500)
         }
         val pick = Profiles.needsPicker(this)
         if (!pick) AppSettings.init(this)
