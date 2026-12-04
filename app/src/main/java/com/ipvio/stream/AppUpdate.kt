@@ -41,6 +41,12 @@ data class UpdateInfo(
  * So that history, favorites and settings are preserved on an update, every new APK must be signed with the same
  * key (see docs/RELEASE.md). Otherwise Android rejects the installation.
  */
+/**
+ * الخرافي TV: HTTP header values must be ASCII. The app label is Arabic, so the update check and the APK download send
+ * a plain ASCII identifier instead - an Arabic value makes OkHttp throw ("Unexpected char ... in User-Agent value").
+ */
+private const val UA = "AlKharafiTV/1.1 (Android)"
+
 object AppUpdate {
     /** Built-in fallback address: the GitHub API of the latest release of the project. */
     const val DEFAULT_URL = "https://api.github.com/repos/abaza-hours/alkharafi-tv/releases/latest"
@@ -99,7 +105,7 @@ object AppUpdate {
 
     /** One request to [u]; returns null if the installed version is current. [strict] = the file must carry a SHA-256. */
     private fun fetch(c: Context, u: String, strict: Boolean): UpdateInfo? {
-        val req = Request.Builder().url(u).header("User-Agent", "الخرافي TV")
+        val req = Request.Builder().url(u).header("User-Agent", UA)
             .header("Accept", if (u == DEFAULT_URL) "application/vnd.github+json" else "application/json, application/vnd.github+json").build()
         return Net.base.newCall(req).execute().use { r ->
             if (r.code == 404) error("Noch keine Veröffentlichung gefunden")
@@ -202,7 +208,7 @@ object AppUpdate {
             val dir = File(c.cacheDir, "updates").apply { mkdirs(); listFiles()?.forEach { it.delete() } }
             val out = File(dir, "ipvio-update.apk")
             val client = Net.withTimeouts(15, 60)
-            client.newCall(Request.Builder().url(info.apkUrl).header("User-Agent", "الخرافي TV").build()).execute().use { r ->
+            client.newCall(Request.Builder().url(info.apkUrl).header("User-Agent", UA).build()).execute().use { r ->
                 if (!r.isSuccessful) error("Fehler ${r.code}")
                 val body = r.body ?: error("Leere Antwort")
                 val total = body.contentLength()

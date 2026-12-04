@@ -49,6 +49,8 @@ fun AddPlaylistScreen(onDone: () -> Unit) {
     // الخرافي TV: this build is for Xtream Codes logins, so that tab is selected first when there is no
     // playlist to resume (M3U and Stalker stay one tap away)
     var xtream by remember { mutableStateOf(pendX != null || pend == null) }
+    // الخرافي TV: the Xtream login is the screen. M3U and Stalker are one tap away behind a single secondary link.
+    var otherWays by remember { mutableStateOf(pendX == null && pend != null) }
     // Round 20: Stalker portal (portal address + MAC address)
     val pendS = remember { pend?.url?.let { StalkerLogic.parse(it) } }
     var stalker by remember { mutableStateOf(pendS != null) }
@@ -113,19 +115,6 @@ fun AddPlaylistScreen(onDone: () -> Unit) {
             else if (PlaylistStore.load(ctx, u, true)) onDone()
         }
     }
-    // Backup of another device (with playlists and logins): load the file, the app restarts with everything in place
-    val pickBackup = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            val n = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                runCatching {
-                    val bytes = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return@runCatching -1
-                    if (bytes.size > 4 * 1024 * 1024) -1 else Backup.restoreText(ctx, String(bytes, Charsets.UTF_8))
-                }.getOrDefault(-1)
-            }
-            if (n >= 0) Profiles.restart(ctx) else PlaylistStore.error = "Keine gültige Sicherung gefunden."
-        }
-    }
     BackHandler(enabled = canCancel) { PlaylistStore.clearPending(ctx); onDone() }
 
     // Interrupted in the middle of loading last time: continue automatically without entering anything again
@@ -168,25 +157,23 @@ fun AddPlaylistScreen(onDone: () -> Unit) {
             Modifier.weight(1.1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(if (compact) 6.dp else 10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                BrandMark(Modifier.size(36.dp))
-                Text("الخرافي", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
-                Text("Playlist hinzufügen", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 14.dp))
-            }
-            // Many new users ask which link to enter: say clearly that the app brings no content of its own
-            Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(DS.RadiusM)).background(Color(0x14FFFFFF)).border(1.dp, Surf2, RoundedCornerShape(DS.RadiusM)).padding(10.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                Text("Wichtig zu wissen", color = Accent2, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                Text("الخرافي TV ist nur ein Abspielgerät. Die App liefert selbst keine Sender, Filme, Serien und keine Playlist. Den Link oder die Zugangsdaten bekommst du von deinem IPTV-Anbieter oder aus deiner eigenen Quelle. Wir können dir keinen Link nennen.",
-                    color = Muted, fontSize = 12.sp, lineHeight = 16.sp)
+            // الخرافي TV: the brand is a small line above the screen title, not a second title beside it
+            Column(Modifier.padding(start = 8.dp, top = 2.dp, bottom = 4.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    BrandMark(Modifier.size(16.dp))
+                    Text("الخرافي", color = Accent1, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
+                }
+                Text("Anmelden", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
             }
             // The padding sits inside the scrolling row: an enlarged (focused) button must not be cut off at its edge
-            Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                FocusButton("M3U-Link", Modifier.focusRequester(startFocus), primary = !xtream && !stalker, compact = true) { xtream = false; stalker = false }
-                FocusButton("Xtream-Login", primary = xtream && !stalker, compact = true) { xtream = true; stalker = false }
-                FocusButton("Stalker-Portal", primary = stalker, compact = true) { stalker = true; xtream = false }
+            // الخرافي TV: one decision on this screen. Server, user and password are the form; the other two ways in
+            // (M3U link, Stalker portal) sit behind one secondary link instead of three competing tabs.
+            if (otherWays) {
+                Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    FocusButton("M3U-Link", Modifier.focusRequester(startFocus), primary = !xtream && !stalker, compact = true) { xtream = false; stalker = false }
+                    FocusButton("Xtream-Login", primary = xtream && !stalker, compact = true) { xtream = true; stalker = false; otherWays = false }
+                    FocusButton("Stalker-Portal", primary = stalker, compact = true) { stalker = true; xtream = false }
+                }
             }
             if (stalker) {
                 Field(portal, { portal = it }, "Portal-Adresse (z. B. http://portal.tld:8080/c/)")
@@ -213,6 +200,25 @@ fun AddPlaylistScreen(onDone: () -> Unit) {
                     }
                 }
             } else {
+                // الخرافي TV: hosts built into the app (see HostList.kt), chosen by number; "يدوي" is the free text field
+                val embedded = remember { HostList.available() }
+                if (embedded.isNotEmpty()) {
+                    // Two rows so all five hosts and the manual option fit on a narrow phone without scrolling
+                    Column(Modifier.padding(horizontal = 8.dp, vertical = 5.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        embedded.chunked(3).forEach { row ->
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                row.forEach { (nr, u) ->
+                                    Box(Modifier.weight(1f)) {
+                                        FocusButton("Host $nr", Modifier.fillMaxWidth(), primary = host.trim() == u, compact = true) { host = u }
+                                    }
+                                }
+                                if (row.size < 3) Box(Modifier.weight(1f)) {
+                                    FocusButton("يدوي", Modifier.fillMaxWidth(), primary = embedded.none { it.second == host.trim() }, compact = true) { host = "" }
+                                }
+                            }
+                        }
+                    }
+                }
                 Field(host, { host = it }, "Server (z. B. http://server.tld:8080)")
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Field(user, { user = it }, "Benutzername", Modifier.weight(1f))
@@ -221,11 +227,14 @@ fun AddPlaylistScreen(onDone: () -> Unit) {
                 Row(Modifier.padding(horizontal = 8.dp, vertical = 5.dp)) {
                     FocusButton(if (showPass) "Passwort verbergen" else "Passwort anzeigen", compact = true) { showPass = !showPass }
                 }
-                BackupFields(backups)
-                Row(Modifier.padding(horizontal = 8.dp, vertical = 5.dp)) {
-                    FocusButton("+ Backup-Server", compact = true) { backups.add("") }
+                // Backup servers are an advanced detail: only on the secondary path, never on the plain login form
+                if (otherWays) {
+                    BackupFields(backups)
+                    Row(Modifier.padding(horizontal = 8.dp, vertical = 5.dp)) {
+                        FocusButton("+ Backup-Server", compact = true) { backups.add("") }
+                    }
+                    Text(BACKUP_HINT, color = Muted, fontSize = 15.sp)
                 }
-                Text(BACKUP_HINT, color = Muted, fontSize = 15.sp)
             }
             PlaylistStore.error?.let { Text(it, color = DS.Danger, fontSize = 14.sp, lineHeight = 18.sp) }
             // #90: some providers reject the VLC user-agent (403); this playlist can send the app's own identifier instead
@@ -248,22 +257,14 @@ fun AddPlaylistScreen(onDone: () -> Unit) {
             // Playlist too big for the memory: offer the language selection right here, instead of a second "Hinzufügen"
             val tooBig = PlaylistStore.error == PlaylistStore.MSG_TOO_BIG || PlaylistStore.error == PlaylistLogic.TOO_BIG_HINT
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (!stalker) FocusButton(Lang.tr(if (nativeUa) "Kennung: IPVIO" else "Kennung: VLC"), compact = true) { nativeUa = !nativeUa }
                 if (stalker) FocusButton("STB $stbModel", compact = true) { stbModel = StalkerModelLogic.next(stbModel) }
                 FocusButton(if (PlaylistStore.loading) "Lade…" else "Hinzufügen", primary = true, compact = true) { startLoad(false) }
                 if (tooBig && !PlaylistStore.loading) FocusButton("Sprachen wählen", primary = true, compact = true) { startLoad(true) }
                 if (canCancel) FocusButton("Abbrechen", compact = true) { PlaylistStore.clearPending(ctx); onDone() }
-                // Nothing to add yet (first start): demo mode with sample entries and neutral placeholders, so the UI can be explored.
-                // Settings then offer "Playlist hinzufügen" to leave it.
-                else FocusButton("Weiter ohne Playlist", compact = true) { PlaylistStore.clearPending(ctx); PlaylistStore.error = null; DemoMode.enter(); onDone() }
             }
-            // Second device? Take everything over in one step
-            Text("Schon ein anderes Gerät mit الخرافي TV? Spiele die Sicherung ein: Playlists, Zugangsdaten, Verlauf, Favoriten und Einstellungen sind danach sofort da.", color = Muted, fontSize = 12.sp, lineHeight = 16.sp)
-            Row(Modifier.padding(horizontal = 8.dp, vertical = 5.dp)) {
-                FocusButton("Sicherung von anderem Gerät einspielen", compact = true) {
-                    try { pickBackup.launch(arrayOf("*/*")) }
-                    catch (e: Exception) { PlaylistStore.error = "Auf diesem Gerät gibt es keine Dateiauswahl. Spiele die Sicherung über die Handy-Seite rechts ein." }
-                }
+            // The other two ways in are a small link under the button - not part of the first decision
+            if (!otherWays) Row(Modifier.padding(start = 8.dp, top = 2.dp)) {
+                FocusButton("Anderer Weg: M3U-Link oder Stalker-Portal", compact = true) { otherWays = true }
             }
         }
         // Right: instructions for input on the phone

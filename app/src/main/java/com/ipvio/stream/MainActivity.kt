@@ -41,6 +41,13 @@ class MainActivity : ComponentActivity() {
         SublistStore.clearActiveOnce(this)   // T-035: the sublist tab is gone; drop active filters once
         Profiles.prewarm(this)
         TlsFallback.init(this)   // #69: hosts the user agreed to (ipvio_tls)
+        // Screenshot build only: "adb shell am start -e alkharafi_demo 1" opens the sample content, no UI for this
+        if (intent?.getBooleanExtra("alkharafi_demo", false) == true) {
+            // Screenshot build only: sample content right away and once more after the first frame
+            runCatching { DemoMode.enter() }
+            window.decorView.postDelayed({ runCatching { DemoMode.enter() } }, 2500)
+            window.decorView.postDelayed({ runCatching { DemoMode.enter() } }, 6000)
+        }
         val pick = Profiles.needsPicker(this)
         if (!pick) AppSettings.init(this)
         General.init(this)
@@ -251,7 +258,7 @@ private fun AppContent() {
     }
     // Interrupted in the middle of adding last time (crash, power loss): the add screen automatically continues loading
     val resumeAdd = remember { PlaylistStore.pending(ctx)?.autoResume == true }
-    var adding by remember { mutableStateOf(PlaylistStore.savedUrl(ctx) == null || resumeAdd) }
+    var adding by remember { mutableStateOf((PlaylistStore.savedUrl(ctx) == null || resumeAdd) && !DemoMode.active) }
     // Top detail page (Item or PersonRef) plus back stack, so Back retraces Movie → Person → Movie
     var top by remember { mutableStateOf<Any?>(null) }
     val trail = remember { mutableStateListOf<Any>() }
@@ -263,6 +270,8 @@ private fun AppContent() {
     // Stalker portal: load the opened category on demand, stop when leaving
     LaunchedEffect(browse) { browse?.let { StalkerMore.attach(ctx, it) } ?: StalkerMore.detach() }
     var cats by remember { mutableStateOf<CatReq?>(null) }
+    // الخرافي TV: a tile on the start screen opens the provider's categories for that kind (1 movies, 2 series)
+    var openTypeCats by remember { mutableStateOf(-1) }
     var playing by remember { mutableStateOf<PlayReq?>(null) }
     var tab by remember { mutableStateOf(SettingsLogic.resolveStartTab(General.startTab, AppSettings.menuOrder.toList(), AppSettings.menuHidden.toList())) }
     // W-002: the start page is the movie or series area: open its categories as well
@@ -436,6 +445,12 @@ private fun AppContent() {
             delay(40)
         }
     }
+    LaunchedEffect(openTypeCats) {
+        val t = openTypeCats
+        openTypeCats = -1
+        if (t == 1 || t == 2) cats = catReqFor(ctx, t)
+    }
+
     fun goTab(id: Int) {
         if (id == MenuLogic.EPG) { openEpg(); return }
         tab = id; CatMemory.reset()
@@ -551,7 +566,15 @@ private fun AppContent() {
         // The focus must not stay on a hidden card (keys would go there until the page takes the focus)
         LaunchedEffect(homeHidden) { if (homeHidden && homeFocus[0]) runCatching { focusManager.clearFocus(force = true) } }
         if (HomeKeepLogic.composeHome(homeBase, pageOnTop, homeHidden)) {
-            KeepAliveBox(homeHidden, Modifier.fillMaxSize().onFocusChanged { homeFocus[0] = it.hasFocus }.screenEnter(tab)) { HomeScreen(
+            KeepAliveBox(homeHidden, Modifier.fillMaxSize().onFocusChanged { homeFocus[0] = it.hasFocus }.screenEnter(tab)) {
+            // الخرافي TV: the start screen is the three tiles; every other tab keeps its own screen
+            if (tab == MenuLogic.HOME && all.isNotEmpty()) SimpleHome(
+                loading = PlaylistStore.loading,
+                onLive = { goTab(3) },
+                onMovies = { openTypeCats = 1 },
+                onSeries = { openTypeCats = 2 },
+                onSettings = { goTab(MenuLogic.SETTINGS) }
+            ) else HomeScreen(
                 tab = tab, onTab = { goTab(it) }, states = states,
                 onOpen = open,
                 onPlayNow = { i -> LastFocus.pending = i.id; if (i.kind == Kind.SERIES) pushTop(i) else { if (i.kind != Kind.LIVE && !i.id.startsWith("rec:")) pushTop(i); start(i, i.title, i.url) } },
