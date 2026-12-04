@@ -41,6 +41,8 @@ class MainActivity : ComponentActivity() {
         SublistStore.clearActiveOnce(this)   // T-035: the sublist tab is gone; drop active filters once
         Profiles.prewarm(this)
         TlsFallback.init(this)   // #69: hosts the user agreed to (ipvio_tls)
+        // Screenshot build only: "adb shell am start -e alkharafi_demo 1" opens the sample content, no UI for this
+        if (intent?.getBooleanExtra("alkharafi_demo", false) == true) DemoMode.enter()
         val pick = Profiles.needsPicker(this)
         if (!pick) AppSettings.init(this)
         General.init(this)

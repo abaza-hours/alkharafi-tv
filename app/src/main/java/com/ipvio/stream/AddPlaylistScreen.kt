@@ -173,25 +173,12 @@ fun AddPlaylistScreen(onDone: () -> Unit) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 BrandMark(Modifier.size(36.dp))
                 Text("الخرافي", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
-                Text("Playlist hinzufügen", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 14.dp))
-            }
-            // Many new users ask which link to enter: say clearly that the app brings no content of its own
-            Column(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(DS.RadiusM)).background(Color(0x14FFFFFF)).border(1.dp, Surf2, RoundedCornerShape(DS.RadiusM)).padding(10.dp),
-                verticalArrangement = Arrangement.spacedBy(2.dp)
-            ) {
-                Text("Wichtig zu wissen", color = Accent2, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-                Text("الخرافي TV ist nur ein Abspielgerät. Die App liefert selbst keine Sender, Filme, Serien und keine Playlist. Den Link oder die Zugangsdaten bekommst du von deinem IPTV-Anbieter oder aus deiner eigenen Quelle. Wir können dir keinen Link nennen.",
-                    color = Muted, fontSize = 12.sp, lineHeight = 16.sp)
+                Text("Anmelden", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 14.dp))
             }
             // The padding sits inside the scrolling row: an enlarged (focused) button must not be cut off at its edge
             // الخرافي TV: one decision on this screen. Server, user and password are the form; the other two ways in
             // (M3U link, Stalker portal) sit behind one secondary link instead of three competing tabs.
-            if (xtream && !stalker && !otherWays) {
-                Row(Modifier.padding(horizontal = 8.dp)) {
-                    FocusButton("Anderer Weg: M3U-Link oder Stalker-Portal", Modifier.focusRequester(startFocus), compact = true) { otherWays = true }
-                }
-            } else {
+            if (otherWays) {
                 Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     FocusButton("M3U-Link", Modifier.focusRequester(startFocus), primary = !xtream && !stalker, compact = true) { xtream = false; stalker = false }
                     FocusButton("Xtream-Login", primary = xtream && !stalker, compact = true) { xtream = true; stalker = false; otherWays = false }
@@ -280,19 +267,19 @@ fun AddPlaylistScreen(onDone: () -> Unit) {
             // Playlist too big for the memory: offer the language selection right here, instead of a second "Hinzufügen"
             val tooBig = PlaylistStore.error == PlaylistStore.MSG_TOO_BIG || PlaylistStore.error == PlaylistLogic.TOO_BIG_HINT
             Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp, vertical = 5.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (!stalker) FocusButton(Lang.tr(if (nativeUa) "Kennung: IPVIO" else "Kennung: VLC"), compact = true) { nativeUa = !nativeUa }
                 if (stalker) FocusButton("STB $stbModel", compact = true) { stbModel = StalkerModelLogic.next(stbModel) }
                 FocusButton(if (PlaylistStore.loading) "Lade…" else "Hinzufügen", primary = true, compact = true) { startLoad(false) }
                 if (tooBig && !PlaylistStore.loading) FocusButton("Sprachen wählen", primary = true, compact = true) { startLoad(true) }
                 if (canCancel) FocusButton("Abbrechen", compact = true) { PlaylistStore.clearPending(ctx); onDone() }
-                // Nothing to add yet (first start): demo mode with sample entries and neutral placeholders, so the UI can be explored.
-                // Settings then offer "Playlist hinzufügen" to leave it.
-                else FocusButton("Weiter ohne Playlist", compact = true) { PlaylistStore.clearPending(ctx); PlaylistStore.error = null; DemoMode.enter(); onDone() }
             }
-            // Second device? Take everything over in one step
-            Text("Schon ein anderes Gerät mit الخرافي TV? Spiele die Sicherung ein: Playlists, Zugangsdaten, Verlauf, Favoriten und Einstellungen sind danach sofort da.", color = Muted, fontSize = 12.sp, lineHeight = 16.sp)
-            Row(Modifier.padding(horizontal = 8.dp, vertical = 5.dp)) {
-                FocusButton("Sicherung von anderem Gerät einspielen", compact = true) {
+            // The other two ways in are a small link under the button - not part of the first decision
+            if (!otherWays) Row(Modifier.padding(start = 8.dp, top = 2.dp)) {
+                FocusButton("Anderer Weg: M3U-Link oder Stalker-Portal", compact = true) { otherWays = true }
+            }
+            // Second device? Small line at the very bottom, not part of the first decision
+            Text("Sicherung von einem anderen Gerät einspielen", color = Muted, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 8.dp, top = 10.dp))
+            Row(Modifier.padding(horizontal = 8.dp, vertical = 2.dp)) {
+                FocusButton("Sicherung einspielen", compact = true) {
                     try { pickBackup.launch(arrayOf("*/*")) }
                     catch (e: Exception) { PlaylistStore.error = "Auf diesem Gerät gibt es keine Dateiauswahl. Spiele die Sicherung über die Handy-Seite rechts ein." }
                 }

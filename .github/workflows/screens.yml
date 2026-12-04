@@ -41,30 +41,35 @@ jobs:
           arch: x86_64
           profile: pixel_5
           disable-animations: true
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -prop persist.sys.locale=ar-EG -prop persist.sys.language=ar -prop persist.sys.country=EG
           script: |
             mkdir -p shots
             adb install -r app/build/outputs/apk/debug/app-debug.apk
-            adb shell monkey -p com.alkharafi.tv -c android.intent.category.LAUNCHER 1
-            sleep 15
+            adb shell am start -n com.alkharafi.tv/com.ipvio.stream.MainActivity
+            sleep 18
             adb exec-out screencap -p > shots/01-login.png
             adb shell uiautomator dump /sdcard/ui.xml
-            adb pull /sdcard/ui.xml /tmp/ui.xml
-            adb shell input tap $(python3 tools/tap.py /tmp/ui.xml "Continue without playlist" "Weiter ohne Playlist") || true
-            sleep 10
+            adb pull /sdcard/ui.xml shots/01-login.xml
+            adb shell am force-stop com.alkharafi.tv
+            adb shell am start -n com.alkharafi.tv/com.ipvio.stream.MainActivity -e alkharafi_demo 1
+            sleep 18
             adb exec-out screencap -p > shots/02-home.png
             adb shell uiautomator dump /sdcard/ui.xml
-            adb pull /sdcard/ui.xml /tmp/ui.xml
-            adb shell input tap $(python3 tools/tap.py /tmp/ui.xml "أفلام" "Movies" "Filme") || true
-            sleep 8
+            adb pull /sdcard/ui.xml shots/02-home.xml
+            adb shell input tap $(python3 tools/tap.py /sdcard/ui.xml "أفلام" "Movies" "Filme") || true
+            sleep 10
             adb exec-out screencap -p > shots/03-movies.png
+            adb shell uiautomator dump /sdcard/ui.xml
+            adb pull /sdcard/ui.xml shots/03-movies.xml
             adb shell input keyevent KEYCODE_BACK
-            sleep 4
+            sleep 5
             adb shell uiautomator dump /sdcard/ui.xml
             adb pull /sdcard/ui.xml /tmp/ui.xml
             adb shell input tap $(python3 tools/tap.py /tmp/ui.xml "قنوات" "Live" "Live TV") || true
-            sleep 8
+            sleep 10
             adb exec-out screencap -p > shots/04-live.png
+            adb shell uiautomator dump /sdcard/ui.xml
+            adb pull /sdcard/ui.xml shots/04-live.xml
             ls -l shots
 
       - name: Upload screenshots

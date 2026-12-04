@@ -40,6 +40,8 @@ fun UpdateCardHost() {
     // T-025: once the user has moved on from the first-start screen the card closes by itself and stays closed.
     val left = UpdateCardLogic.leftFirstStart(PlaylistStore.lists.isNotEmpty(), PlaylistStore.loading, DemoMode.active)
     LaunchedEffect(left) { if (left) closed = true }
+    // الخرافي TV: the first screen is the login - no update block on it. The check lives in Settings ("Auf Updates prüfen").
+    if (PlaylistStore.lists.isEmpty() && PlaylistStore.channels.isEmpty()) return
     if (!show || closed || left) return
     var state by remember { mutableStateOf(UpdateCardLogic.START) }
     var run by remember { mutableStateOf(0) }
