@@ -214,6 +214,10 @@ fun Field(
     val fm = LocalFocusManager.current
     val kb = LocalSoftwareKeyboardController.current
     val view = androidx.compose.ui.platform.LocalView.current
+    // Touch: the field is always live, so the very first tap lands on the text field itself (focus + keyboard in one
+    // step). The focus-then-activate box is only for a D-pad / remote (key mode), where OK starts editing.
+    val touchMode = androidx.compose.ui.platform.LocalInputModeManager.current.inputMode ==
+        androidx.compose.ui.input.InputMode.Touch && !MobilePrefs.tvMode
     LaunchedEffect(editing) {
         if (editing) {
             // The inner field only becomes enabled (focusable) after this recomposition, so the first requestFocus can
@@ -255,7 +259,7 @@ fun Field(
                 .clickable { editing = true }
         )
         BasicTextField(
-            value = value, onValueChange = onChange, singleLine = true, enabled = editing,
+            value = value, onValueChange = onChange, singleLine = true, enabled = editing || touchMode,
             textStyle = TextStyle(color = Color.White, fontSize = 20.sp),
             cursorBrush = SolidColor(Accent2),
             visualTransformation = if (password) PasswordVisualTransformation() else VisualTransformation.None,
