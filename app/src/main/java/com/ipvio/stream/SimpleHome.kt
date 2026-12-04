@@ -88,6 +88,8 @@ fun SimpleHome(
             verticalArrangement = Arrangement.SpaceEvenly,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+        // 1-3. Brand, playlist and subscription stay one tight block, so the free height spreads between blocks
+        Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         // 1. Brand line, version small beside it
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             AppIcon(AIcon.Sparkle, Accent2, size = 18.dp)
@@ -124,7 +126,7 @@ fun SimpleHome(
                 )
             }
         }
-        Spacer(Modifier.height(if (portrait) 18.dp else 28.dp))
+        }
 
         // 4. Four big tiles: live, movies, series, radio
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (portrait) 8.dp else 14.dp)) {
