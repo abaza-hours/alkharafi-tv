@@ -128,12 +128,19 @@ fun SimpleHome(
         }
         }
 
-        // 4. Four big tiles: live, movies, series, radio
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (portrait) 8.dp else 14.dp)) {
-            HomeTile(AIcon.Live, "البث المباشر", Modifier.weight(1f), portrait) { onLive() }
-            HomeTile(AIcon.Play, "الأفلام", Modifier.weight(1f), portrait) { onMovies() }
-            HomeTile(AIcon.Lists, "المسلسلات", Modifier.weight(1f), portrait) { onSeries() }
-            if (radio.isNotEmpty()) HomeTile(AIcon.Music, "الراديو", Modifier.weight(1f), portrait) { onRadio(radio) }
+        // 4. Four big tiles: live, movies, series, radio. The tile height comes from the screen, so the row fills its
+        // share of a tall phone instead of leaving a band of empty space under it.
+        val cfg = LocalConfiguration.current
+        val tileCols = if (radio.isNotEmpty()) 4 else 3
+        val gapDp = if (portrait) 8f else 14f
+        val tileW = (cfg.screenWidthDp - (if (portrait) 32f else 80f) - gapDp * (tileCols - 1)) / tileCols
+        val tileH = cfg.screenHeightDp * if (portrait) 0.30f else 0.40f
+        val tileAspect = (tileW / tileH).coerceIn(0.45f, 1.6f)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gapDp.dp)) {
+            HomeTile(AIcon.Live, "البث المباشر", Modifier.weight(1f), tileAspect) { onLive() }
+            HomeTile(AIcon.Play, "الأفلام", Modifier.weight(1f), tileAspect) { onMovies() }
+            HomeTile(AIcon.Lists, "المسلسلات", Modifier.weight(1f), tileAspect) { onSeries() }
+            if (radio.isNotEmpty()) HomeTile(AIcon.Music, "الراديو", Modifier.weight(1f), tileAspect) { onRadio(radio) }
         }
         if (loading) {
             Spacer(Modifier.height(10.dp))
@@ -168,9 +175,9 @@ fun SimpleHome(
 private val HairGold = Color(0x40E8C86A)
 
 @Composable
-private fun HomeTile(icon: AIcon, label: String, modifier: Modifier = Modifier, portraitTiles: Boolean = true, onClick: () -> Unit) {
+private fun HomeTile(icon: AIcon, label: String, modifier: Modifier = Modifier, aspect: Float = 1f, onClick: () -> Unit) {
     Column(
-        modifier.aspectRatio(if (portraitTiles) 0.82f else 1.5f).clip(RoundedCornerShape(18.dp)).background(Surf)
+        modifier.aspectRatio(aspect).clip(RoundedCornerShape(18.dp)).background(Surf)
             .border(1.dp, HairGold, RoundedCornerShape(18.dp)).clickable { onClick() },
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
     ) {
