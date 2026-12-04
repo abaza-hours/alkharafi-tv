@@ -69,12 +69,14 @@ sleep 2
 curl -s "http://127.0.0.1:8000/player_api.php?username=demo&password=demo&action=get_live_streams" | head -c 120; echo
 
 adb install -r app/build/outputs/apk/debug/app-debug.apk
+adb shell am force-stop $PKG
 adb shell run-as $PKG mkdir -p shared_prefs
 adb push tools/prefs-ar.xml /data/local/tmp/prefs-ar.xml
 adb shell run-as $PKG cp /data/local/tmp/prefs-ar.xml shared_prefs/ipvio_general.xml
 # Seed the saved playlist so the app boots straight to the start screen
 adb push tools/prefs-playlist.xml /data/local/tmp/prefs-playlist.xml
 adb shell run-as $PKG cp /data/local/tmp/prefs-playlist.xml shared_prefs/ipvio.xml
+echo "seeded prefs:"; adb shell run-as $PKG cat shared_prefs/ipvio.xml
 
 : > shots/timings.txt
 adb logcat -c
@@ -104,9 +106,22 @@ if waitfor 30 "قائمة التشغيل الحالية" "البث المباش�
   dump shots/04-player.xml || true
   times "after player"
 else
-  shot 01-start.png
-  dump shots/01-start.xml || true
-  times "stuck before start screen"
+  echo "first launch did not reach the start screen - reseeding and restarting once"
+  shot 00-login-instead.png
+  adb shell am force-stop $PKG
+  adb shell run-as $PKG cp /data/local/tmp/prefs-playlist.xml shared_prefs/ipvio.xml
+  adb shell am start -n $ACT
+  sleep 10
+  if waitfor 20 "قائمة التشغيل الحالية" "البث المباشر" "Live"; then
+    sleep 2
+    shot 01-start.png
+    dump shots/01-start.xml || true
+    times "after start screen (second try)"
+  else
+    shot 01-start.png
+    dump shots/01-start.xml || true
+    times "stuck before start screen"
+  fi
 fi
 
 # Same screens at TV dimensions (1920x1080 landscape, 320 dpi), so the layout is checked on a 16:9 screen as well
@@ -126,6 +141,10 @@ tap "كل القنوات" "قنوات عربية" "أخبار" || true
 sleep 6
 shot 07-tv-list.png
 dump shots/07-tv-list.xml || true
+tap "قن" "قنوات عربية 1" || true
+sleep 14
+shot 08-tv-player.png
+dump shots/08-tv-player.xml || true
 adb shell wm size reset
 adb shell wm density reset
 times "after TV size"
