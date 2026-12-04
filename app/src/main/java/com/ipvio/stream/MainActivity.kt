@@ -570,7 +570,9 @@ private fun AppContent() {
         if (HomeKeepLogic.composeHome(homeBase, pageOnTop, homeHidden)) {
             KeepAliveBox(homeHidden, Modifier.fillMaxSize().onFocusChanged { homeFocus[0] = it.hasFocus }.screenEnter(tab)) {
             // الخرافي TV: the start screen is the three tiles; every other tab keeps its own screen
-            if (tab == MenuLogic.HOME && all.isNotEmpty()) SimpleHome(
+            // الخرافي TV: the start screen appears as soon as a playlist is saved, not after it has been downloaded and parsed.
+            // It shows its own "جارٍ التحميل …" line while the channels arrive, so the first thing the user sees is the app.
+            if (tab == MenuLogic.HOME && (all.isNotEmpty() || PlaylistStore.lists.isNotEmpty())) SimpleHome(
                 loading = PlaylistStore.loading,
                 onLive = { goTab(3) },
                 onMovies = { openTypeCats = 1 },
