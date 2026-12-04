@@ -115,19 +115,6 @@ fun AddPlaylistScreen(onDone: () -> Unit) {
             else if (PlaylistStore.load(ctx, u, true)) onDone()
         }
     }
-    // Backup of another device (with playlists and logins): load the file, the app restarts with everything in place
-    val pickBackup = androidx.activity.compose.rememberLauncherForActivityResult(androidx.activity.result.contract.ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
-        scope.launch {
-            val n = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                runCatching {
-                    val bytes = ctx.contentResolver.openInputStream(uri)?.use { it.readBytes() } ?: return@runCatching -1
-                    if (bytes.size > 4 * 1024 * 1024) -1 else Backup.restoreText(ctx, String(bytes, Charsets.UTF_8))
-                }.getOrDefault(-1)
-            }
-            if (n >= 0) Profiles.restart(ctx) else PlaylistStore.error = "Keine gültige Sicherung gefunden."
-        }
-    }
     BackHandler(enabled = canCancel) { PlaylistStore.clearPending(ctx); onDone() }
 
     // Interrupted in the middle of loading last time: continue automatically without entering anything again
@@ -170,10 +157,13 @@ fun AddPlaylistScreen(onDone: () -> Unit) {
             Modifier.weight(1.1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(if (compact) 6.dp else 10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                BrandMark(Modifier.size(36.dp))
-                Text("الخرافي", color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.ExtraBold)
-                Text("Anmelden", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 14.dp))
+            // الخرافي TV: the brand is a small line above the screen title, not a second title beside it
+            Column(Modifier.padding(start = 8.dp, top = 2.dp, bottom = 4.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    BrandMark(Modifier.size(16.dp))
+                    Text("الخرافي", color = Accent1, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
+                }
+                Text("Anmelden", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
             }
             // The padding sits inside the scrolling row: an enlarged (focused) button must not be cut off at its edge
             // الخرافي TV: one decision on this screen. Server, user and password are the form; the other two ways in
@@ -275,14 +265,6 @@ fun AddPlaylistScreen(onDone: () -> Unit) {
             // The other two ways in are a small link under the button - not part of the first decision
             if (!otherWays) Row(Modifier.padding(start = 8.dp, top = 2.dp)) {
                 FocusButton("Anderer Weg: M3U-Link oder Stalker-Portal", compact = true) { otherWays = true }
-            }
-            // Second device? Small line at the very bottom, not part of the first decision
-            Text("Sicherung von einem anderen Gerät einspielen", color = Muted, fontSize = 12.sp, lineHeight = 16.sp, modifier = Modifier.padding(start = 8.dp, top = 10.dp))
-            Row(Modifier.padding(horizontal = 8.dp, vertical = 2.dp)) {
-                FocusButton("Sicherung einspielen", compact = true) {
-                    try { pickBackup.launch(arrayOf("*/*")) }
-                    catch (e: Exception) { PlaylistStore.error = "Auf diesem Gerät gibt es keine Dateiauswahl. Spiele die Sicherung über die Handy-Seite rechts ein." }
-                }
             }
         }
         // Right: instructions for input on the phone

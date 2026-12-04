@@ -43,52 +43,7 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -prop persist.sys.locale=ar-EG -prop persist.sys.language=ar -prop persist.sys.country=EG
           script: |
-            mkdir -p shots
-            nohup python3 tools/fake_xtream.py 8000 > shots/panel.log 2>&1 &
-            sleep 2
-            curl -s "http://127.0.0.1:8000/player_api.php?username=demo&password=demo" | head -c 200
-            adb install -r app/build/outputs/apk/debug/app-debug.apk
-            adb shell run-as com.alkharafi.tv mkdir -p shared_prefs
-            adb push tools/prefs-ar.xml /data/local/tmp/prefs-ar.xml
-            adb shell run-as com.alkharafi.tv cp /data/local/tmp/prefs-ar.xml shared_prefs/ipvio_general.xml
-            adb shell am start -n com.alkharafi.tv/com.ipvio.stream.MainActivity
-            sleep 18
-            adb exec-out screencap -p > shots/01-login.png
-            adb shell uiautomator dump /sdcard/ui.xml
-            adb pull /sdcard/ui.xml shots/01-login.xml
-            adb shell input tap $(python3 tools/tap.py /sdcard/ui.xml "الخادم" "Server")
-            sleep 1
-            adb shell input text "http://10.0.2.2:8000"
-            sleep 1
-            adb shell uiautomator dump /sdcard/ui.xml
-            adb pull /sdcard/ui.xml /tmp/ui.xml
-            adb shell input tap $(python3 tools/tap.py /tmp/ui.xml "اسم المستخدم" "Username")
-            sleep 1
-            adb shell input text "demo"
-            sleep 1
-            adb shell uiautomator dump /sdcard/ui.xml
-            adb pull /sdcard/ui.xml /tmp/ui.xml
-            adb shell input tap $(python3 tools/tap.py /tmp/ui.xml "كلمة المرور" "Password")
-            sleep 1
-            adb shell input text "demo"
-            sleep 1
-            adb shell input keyevent KEYCODE_BACK
-            sleep 1
-            adb exec-out screencap -p > shots/02-filled.png
-            adb shell uiautomator dump /sdcard/ui.xml
-            adb pull /sdcard/ui.xml /tmp/ui.xml
-            adb shell input tap $(python3 tools/tap.py /tmp/ui.xml "إضافة" "Add")
-            sleep 25
-            adb exec-out screencap -p > shots/03-home.png
-            adb shell uiautomator dump /sdcard/ui.xml
-            adb pull /sdcard/ui.xml shots/03-home.xml
-            adb shell input tap $(python3 tools/tap.py /sdcard/ui.xml "أفلام" "Movies")
-            sleep 12
-            adb exec-out screencap -p > shots/04-movies.png
-            adb shell uiautomator dump /sdcard/ui.xml
-            adb pull /sdcard/ui.xml shots/04-movies.xml
-            adb logcat -d > shots/logcat.txt
-            ls -l shots
+            bash tools/shots.sh
 
       - name: Upload screenshots
         if: always()
