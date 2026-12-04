@@ -23,9 +23,15 @@ object Look {
     const val BRAND_GREEN = 0x4ADE80
     const val BRAND_GREEN_HI = 0x86EFAC
     const val BRAND_NAVY = 0x0B0F19
+    /** الخرافي TV brand: gold on near-black. Index 6 in [ACCENTS] and 2 in [BGS] carry these values. */
+    const val BRAND_GOLD = 0xC9A227
+    const val BRAND_GOLD_HI = 0xE8C86A
+    const val BRAND_INK = 0x08080B
+    const val BRAND_ACCENT_IDX = 6
+    const val BRAND_BG_IDX = 2
     /** Default: IPVIO green on navy (round 13e: the design colors were removed again). */
-    const val DEFAULT_ACCENT = 0
-    const val DEFAULT_BG = 0
+    const val DEFAULT_ACCENT = BRAND_ACCENT_IDX
+    const val DEFAULT_BG = BRAND_BG_IDX
 
     val ACCENTS = listOf(
         AccentPreset("IPVIO", BRAND_GREEN, BRAND_GREEN_HI),
@@ -34,7 +40,7 @@ object Look {
         AccentPreset("Smaragd", 0x0A7F58, 0x4ADE80),
         AccentPreset("Sonnenuntergang", 0xD93F46, 0xFFB454),
         AccentPreset("Rosé", 0xC72F8F, 0xFF9ED2),
-        AccentPreset("Gold", 0x9A6414, 0xFFD166),
+        AccentPreset("الخرافي Gold", BRAND_GOLD, BRAND_GOLD_HI),
         AccentPreset("Orange", 0xC2410C, 0xFFA64D),
         AccentPreset("Eisblau", 0x0E7490, 0x67E8F9),
         AccentPreset("Limette", 0x4D7C0F, 0xBEF264),
@@ -52,7 +58,7 @@ object Look {
     val BGS = listOf(
         BgPreset("IPVIO Navy", BRAND_NAVY, 0x151B2A, 0x1F2739),
         BgPreset("Mitternacht", 0x07080C, 0x12141C, 0x1B1E2A),
-        BgPreset("OLED-Schwarz", 0x000000, 0x0B0C10, 0x15171E),
+        BgPreset("الخرافي Dark", BRAND_INK, 0x121218, 0x1B1B23),
         BgPreset("Graphit", 0x121316, 0x1C1E24, 0x272A32),
         BgPreset("Tiefblau", 0x070B14, 0x101828, 0x1A2540),
         // New (1.2): backgrounds of the ready-made designs. Only appended at the end so saved numbers stay the same.
@@ -131,7 +137,7 @@ object Look {
         return LookPalette(c(b.bg), c(b.surf), c(b.surf2), c(fill), c(high), c(ThemeMath.onAccent(fill)))
     }
 
-    fun reset() { accentIdx = DEFAULT_ACCENT; custom = BRAND_GREEN; custom2 = -1; bgIdx = DEFAULT_BG; motionChoice = 2; uiScale = DEFAULT_SCALE }
+    fun reset() { accentIdx = DEFAULT_ACCENT; custom = BRAND_GOLD; custom2 = -1; bgIdx = DEFAULT_BG; motionChoice = 2; uiScale = DEFAULT_SCALE }
 }
 
 /** Focus enlargement, depending on the chosen animation level. */

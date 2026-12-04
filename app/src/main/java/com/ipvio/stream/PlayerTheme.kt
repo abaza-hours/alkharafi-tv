@@ -12,7 +12,7 @@ object PT {
     val Gold = DS.Gold
     val Ink = Color(0xFF0B0C12)         // dark text on white focus
     val InkSoft = Color(0xFF3C4256)
-    val PanelBg = Color(0xF2111320)     // menu surfaces
+    val PanelBg = Color(0xF208080B)     // menu surfaces: the brand ink
     val PanelBorder = DS.Overlay1
     val BtnBg = Color(0x24FFFFFF)       // round buttons at rest
     val Track = DS.Overlay3

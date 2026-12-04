@@ -377,6 +377,7 @@ private fun AppContent() {
     }
 
     fun start(item: Item, title: String, url: String, startMs: Long = 0L) {
+        PlayerTrace.mark(); PlayerTrace.ev("playerReq")
         if (DemoMode.active) return   // sample entries have no stream address
         // T-104: end the muted live preview of the home screen first (one connection per login with many providers)
         LivePreviewHub.stopNow()
@@ -452,6 +453,7 @@ private fun AppContent() {
     }
 
     fun goTab(id: Int) {
+        PlayerTrace.ev("tabReq" + id)
         if (id == MenuLogic.EPG) { openEpg(); return }
         tab = id; CatMemory.reset()
         // W-002: movies/series straight to their categories (the area opens them when its data is ready)
@@ -568,13 +570,26 @@ private fun AppContent() {
         if (HomeKeepLogic.composeHome(homeBase, pageOnTop, homeHidden)) {
             KeepAliveBox(homeHidden, Modifier.fillMaxSize().onFocusChanged { homeFocus[0] = it.hasFocus }.screenEnter(tab)) {
             // الخرافي TV: the start screen is the three tiles; every other tab keeps its own screen
-            if (tab == MenuLogic.HOME && all.isNotEmpty()) SimpleHome(
-                loading = PlaylistStore.loading,
-                onLive = { goTab(3) },
-                onMovies = { openTypeCats = 1 },
-                onSeries = { openTypeCats = 2 },
-                onSettings = { goTab(MenuLogic.SETTINGS) }
-            ) else HomeScreen(
+            // الخرافي TV: the start screen appears as soon as a playlist is saved, not after it has been downloaded and parsed.
+            // It shows its own "جارٍ التحميل …" line while the channels arrive, so the first thing the user sees is the app.
+            if (tab == MenuLogic.HOME && (all.isNotEmpty() || PlaylistStore.lists.isNotEmpty())) {
+                if (BuildConfig.VERSION_UI == "B") RichHome(
+                    all = all,
+                    onLive = { goTab(3) },
+                    onMovies = { openTypeCats = 1 },
+                    onSeries = { openTypeCats = 2 },
+                    onSettings = { goTab(MenuLogic.SETTINGS) },
+                    onOpen = open
+                ) else SimpleHome(
+                    loading = PlaylistStore.loading,
+                    onLive = { goTab(3) },
+                    onMovies = { openTypeCats = 1 },
+                    onSeries = { openTypeCats = 2 },
+                    // الخرافي TV: the provider's own radio category (empty map = no radio, the tile stays hidden)
+                    onRadio = { m -> cats = CatReq("راديو", emptyMap(), m, 0) },
+                    onSettings = { goTab(MenuLogic.SETTINGS) }
+                )
+            } else HomeScreen(
                 tab = tab, onTab = { goTab(it) }, states = states,
                 onOpen = open,
                 onPlayNow = { i -> LastFocus.pending = i.id; if (i.kind == Kind.SERIES) pushTop(i) else { if (i.kind != Kind.LIVE && !i.id.startsWith("rec:")) pushTop(i); start(i, i.title, i.url) } },

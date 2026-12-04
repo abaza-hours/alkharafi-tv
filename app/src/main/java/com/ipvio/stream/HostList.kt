@@ -20,6 +20,13 @@ object HostList {
         "http://8qoj6.streamzaty.com:80", // Host 5
     )
 
+    /** "Host 3" for a built-in address, null for anything the user typed himself. */
+    fun label(url: String): String? {
+        val u = url.trim().trimEnd('/')
+        val i = HOSTS.indexOfFirst { it.isNotBlank() && it.trim().trimEnd('/').equals(u, ignoreCase = true) }
+        return if (i >= 0) "Host " + (i + 1) else null
+    }
+
     /** The filled slots as (number, url), 1-based. */
     fun available(): List<Pair<Int, String>> =
         HOSTS.mapIndexedNotNull { i, url -> if (url.isBlank()) null else (i + 1) to url.trim() }

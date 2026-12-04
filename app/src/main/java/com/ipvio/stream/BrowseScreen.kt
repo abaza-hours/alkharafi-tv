@@ -657,8 +657,13 @@ var restoreIdx by remember { mutableIntStateOf(state.focused) }
                     // info (over the neighbors; in the right columns to the left). Column count follows "View" above.
                     val g = cardGrid(maxWidth, perRow = General.perRow)
                     val land = General.cardArt == 1
-                    val ncols = if (land) intArrayOf(8, 6, 5)[General.cardSize.coerceIn(0, 2)] else if (General.perRow > 0) General.perRow else intArrayOf(10, 8, 6)[General.cardSize.coerceIn(0, 2)]
+                    val baseCols = if (land) intArrayOf(8, 6, 5)[General.cardSize.coerceIn(0, 2)] else if (General.perRow > 0) General.perRow else intArrayOf(10, 8, 6)[General.cardSize.coerceIn(0, 2)]
                     val gap = if (land) g.gap else g.posterGap
+                    // الخرافي TV: the column count follows the screen. Ten columns on a phone made 26dp covers, so the count is
+                    // capped and a cover never gets narrower than a readable poster (or a readable scene image).
+                    val minCard = if (land) 132.dp else 88.dp
+                    val fits = (((maxWidth + gap) / (minCard + gap)).toInt()).coerceAtLeast(2)
+                    val ncols = minOf(baseCols, fits)
                     val cardW = (maxWidth - gap * (ncols - 1)) / ncols
                     Box(Modifier.fillMaxSize()) {
                     LazyVerticalGrid(

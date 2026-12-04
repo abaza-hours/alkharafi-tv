@@ -18,6 +18,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -25,6 +26,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -32,6 +34,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
@@ -103,6 +106,10 @@ private fun FocusedNowPanel(focused: State<Item?>, fallback: Item?, compact: Boo
 @Composable
 fun LiveTab(liveAll: List<Item>, groupsAll: Map<String, List<Item>>, favsAll: List<Item>, onOpen: (Item) -> Unit, onPlayNow: (Item) -> Unit = onOpen) {
     val ctx = LocalContext.current
+    LaunchedEffect(Unit) { PlayerTrace.ev("liveShown") }
+    // الخرافي TV: the category column follows the screen. 270dp of a 270dp-wide phone left nothing for the channel list.
+    val narrowScreen = LocalConfiguration.current.screenWidthDp < 500
+    val catWidth = if (narrowScreen) 132.dp else 270.dp
     // Several playlists: switch source with one press (All → Playlist 1 → Playlist 2 → …)
     val srcNames = PlaylistStore.sourceNames
     var plOpen by remember { mutableStateOf(false) }
@@ -334,7 +341,7 @@ fun LiveTab(liveAll: List<Item>, groupsAll: Map<String, List<Item>>, favsAll: Li
                 }
             }
             LazyColumn(
-                Modifier.width(270.dp).fillMaxHeight().padding(start = 24.dp, end = 8.dp).onPreviewKeyEvent { e ->
+                Modifier.width(catWidth).fillMaxHeight().padding(start = if (narrowScreen) 8.dp else 24.dp, end = 8.dp).onPreviewKeyEvent { e ->
                     // Edge wrap only when no category is being moved (a moved category uses Up/Down itself)
                     if (e.type == KeyEventType.KeyDown && (e.key == Key.DirectionDown || e.key == Key.DirectionUp) && e.nativeKeyEvent.repeatCount == 0 && floatingCat == null &&
                         GuideWrapLogic.wrapTarget(catFocusIdx, names.size, e.key == Key.DirectionDown)?.let { wrapCat(it) } != null) true
@@ -774,9 +781,15 @@ private fun RowScope.ChannelLineContent(item: Item, epg: List<EpgEntry>, variant
 /** Logo of a channel row. Own composable with plain String parameters, so a focus change of the row skips it (no new image request). */
 @Composable
 private fun ChannelLogo(logo: String?, title: String, size: Dp) {
-    Box(Modifier.size(size).clip(RoundedCornerShape(DS.RadiusS)).background(DS.Overlay2), contentAlignment = Alignment.Center) {
+    Box(
+        Modifier.size(size).clip(RoundedCornerShape(DS.RadiusS))
+            .background(Brush.verticalGradient(listOf(lerp(DS.Overlay2, DS.Gold, 0.18f), DS.Overlay2)))
+            .border(1.dp, DS.Gold.copy(alpha = 0.25f), RoundedCornerShape(DS.RadiusS)),
+        contentAlignment = Alignment.Center
+    ) {
         if (logo != null) AsyncImage(logo, null, Modifier.fillMaxSize().padding(6.dp), contentScale = ContentScale.Fit)
-        else Text(raw = true, text = title.take(2).uppercase(), color = Color.White, fontWeight = FontWeight.Bold)
+        // No logo from the provider: the channel's own initial in gold, never a grey empty box
+        else Text(raw = true, text = title.trim().take(1), color = DS.Gold, fontWeight = FontWeight.ExtraBold, fontSize = (size.value * 0.42f).sp)
     }
 }
 

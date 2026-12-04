@@ -182,6 +182,11 @@ object AppSettings {
             val bg = p.getInt("look_bg", 0)
             e.putInt("look_accent", newAcc).putInt("look_bg", if (bg >= 5) Look.DEFAULT_BG else bg).remove("look_custom_was").commit()
         }
+        // الخرافي TV 1.2: the app has its own identity now, so an old saved design is moved to the brand theme once
+        if (p.getInt("look_ver", 0) < 7) {
+            p.edit().putInt("look_accent", Look.BRAND_ACCENT_IDX).putInt("look_bg", Look.BRAND_BG_IDX)
+                .putInt("look_ver", 7).commit()
+        }
         Look.accentIdx = p.getInt("look_accent", Look.DEFAULT_ACCENT).coerceIn(0, Look.ACCENTS.size)
         Look.custom = p.getInt("look_custom", Look.BRAND_GREEN) and 0xFFFFFF
         Look.custom2 = p.getInt("look_custom2", -1).let { if (it < 0) -1 else it and 0xFFFFFF }

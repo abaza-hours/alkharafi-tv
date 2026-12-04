@@ -154,7 +154,9 @@ fun AddPlaylistScreen(onDone: () -> Unit) {
         // Left: the form
         Column(
             // Padding in the scroll area: the focused button is enlarged and must not be cut off
-            Modifier.weight(1.1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(if (compact) 6.dp else 10.dp),
+            // الخرافي TV: no fillMaxHeight here - the row centres this column vertically, so a short form sits in the
+            // middle of the screen instead of leaving a void under it (a long form still scrolls).
+            Modifier.weight(1.1f).verticalScroll(rememberScrollState()).padding(if (compact) 6.dp else 10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             // الخرافي TV: the brand is a small line above the screen title, not a second title beside it
@@ -164,6 +166,22 @@ fun AddPlaylistScreen(onDone: () -> Unit) {
                     Text("الخرافي", color = Accent1, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, letterSpacing = 1.sp)
                 }
                 Text("Anmelden", color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.ExtraBold)
+            }
+            // الخرافي TV: mobile or TV layout, chosen before the first login and changeable later in settings
+            val uiMode = remember { mutableIntStateOf(UiMode.saved(ctx)) }
+            Column(Modifier.padding(horizontal = 8.dp, vertical = 2.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                Text("طريقة العرض", color = Muted, fontSize = 11.sp)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FocusButton("موبايل", primary = uiMode.intValue == UiMode.MOBILE, compact = true) {
+                        uiMode.intValue = UiMode.MOBILE; UiMode.set(ctx, UiMode.MOBILE)
+                    }
+                    FocusButton("تلفاز", primary = uiMode.intValue == UiMode.TV, compact = true) {
+                        uiMode.intValue = UiMode.TV; UiMode.set(ctx, UiMode.TV)
+                    }
+                    FocusButton("تلقائي", primary = uiMode.intValue == UiMode.AUTO, compact = true) {
+                        uiMode.intValue = UiMode.AUTO; UiMode.set(ctx, UiMode.AUTO)
+                    }
+                }
             }
             // The padding sits inside the scrolling row: an enlarged (focused) button must not be cut off at its edge
             // الخرافي TV: one decision on this screen. Server, user and password are the form; the other two ways in
@@ -200,6 +218,13 @@ fun AddPlaylistScreen(onDone: () -> Unit) {
                     }
                 }
             } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Field(user, { user = it }, "Benutzername", Modifier.weight(1f))
+                    Field(pass, { pass = it }, "Passwort", Modifier.weight(1f), password = !showPass)
+                }
+                Row(Modifier.padding(horizontal = 8.dp, vertical = 5.dp)) {
+                    FocusButton(if (showPass) "Passwort verbergen" else "Passwort anzeigen", compact = true) { showPass = !showPass }
+                }
                 // الخرافي TV: hosts built into the app (see HostList.kt), chosen by number; "يدوي" is the free text field
                 val embedded = remember { HostList.available() }
                 if (embedded.isNotEmpty()) {
@@ -219,13 +244,19 @@ fun AddPlaylistScreen(onDone: () -> Unit) {
                         }
                     }
                 }
-                Field(host, { host = it }, "Server (z. B. http://server.tld:8080)")
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Field(user, { user = it }, "Benutzername", Modifier.weight(1f))
-                    Field(pass, { pass = it }, "Passwort", Modifier.weight(1f), password = !showPass)
-                }
-                Row(Modifier.padding(horizontal = 8.dp, vertical = 5.dp)) {
-                    FocusButton(if (showPass) "Passwort verbergen" else "Passwort anzeigen", compact = true) { showPass = !showPass }
+                // الخرافي TV: a built-in host is shown by its number only - the address never appears on screen
+                val builtin = HostList.label(host)
+                if (builtin != null) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(builtin, color = Color.White, fontSize = 15.sp, fontWeight = FontWeight.SemiBold)
+                        Spacer(Modifier.weight(1f))
+                        FocusButton("يدوي", compact = true) { host = "" }
+                    }
+                } else {
+                    Field(host, { host = it }, "Server (z. B. http://server.tld:8080)")
                 }
                 // Backup servers are an advanced detail: only on the secondary path, never on the plain login form
                 if (otherWays) {
@@ -236,7 +267,7 @@ fun AddPlaylistScreen(onDone: () -> Unit) {
                     Text(BACKUP_HINT, color = Muted, fontSize = 15.sp)
                 }
             }
-            PlaylistStore.error?.let { Text(it, color = DS.Danger, fontSize = 14.sp, lineHeight = 18.sp) }
+            PlaylistStore.error?.let { Text(Redact.addresses(it), color = DS.Danger, fontSize = 14.sp, lineHeight = 18.sp) }
             // #90: some providers reject the VLC user-agent (403); this playlist can send the app's own identifier instead
             var nativeUa by remember { mutableStateOf(false) }
             // #75: box model for portals that accept only certain models (pressed again for the next one)

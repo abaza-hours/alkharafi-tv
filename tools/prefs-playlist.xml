@@ -1,0 +1,6 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <string name="lang">ar</string>
+    <string name="lists">[{"name":"Host 1","url":"http://10.0.2.2:8000/player_api.php?username=demo&amp;password=demo"}]</string>
+    <int name="active" value="0" />
+</map>

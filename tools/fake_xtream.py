@@ -5,22 +5,54 @@ Serves just enough of the Xtream API for the app to log in and show its categori
 Arabic category names. No streams are served - the screenshots only show the browsing screens.
 
 Usage: python3 tools/fake_xtream.py 8000
+
+Set SCALE=20 for a realistic large playlist (about 1500 live channels, 3000 movies, 1200 series).
+Set MEDIA_DIR to a folder holding test.mp4 to make every stream address serve that file, so the player can
+actually start and the tap-to-first-frame time can be measured.
 """
 import json
+import os
+import re
 import sys
 from http.server import BaseHTTPRequestHandler, HTTPServer
 from urllib.parse import parse_qs, urlparse
 
-LIVE_CATS = [("1", "قنوات عربية"), ("2", "أخبار"), ("3", "رياضة"), ("4", "أطفال")]
-MOVIE_CATS = [("10", "أفلام عربية"), ("11", "أفلام أجنبية"), ("12", "أفلام أنيميشن")]
-SERIES_CATS = [("20", "مسلسلات عربية"), ("21", "مسلسلات تركية"), ("22", "دراما")]
+BASE_LIVE = [("1", "قنوات عربية"), ("2", "أخبار"), ("3", "رياضة"), ("4", "أطفال")]
+BASE_MOVIE = [("10", "أفلام عربية"), ("11", "أفلام أجنبية"), ("12", "أفلام أنيميشن")]
+BASE_SERIES = [("20", "مسلسلات عربية"), ("21", "مسلسلات تركية"), ("22", "دراما")]
+
+SCALE = max(1, int(os.environ.get("SCALE", "1")))
+MEDIA_DIR = os.environ.get("MEDIA_DIR", "")
 
 
-def streams(cats, prefix, kind):
+def expand(base, per_cat, target):
+    """Repeats the base categories until the total channel count reaches target."""
+    out = []
+    k = 0
+    while len(out) * per_cat < target:
+        for cid, name in base:
+            out.append((f"{cid}{k}", name if k == 0 else f"{name} {k + 1}"))
+        k += 1
+        if k > 200:
+            break
+    return out
+
+
+if SCALE > 1:
+    LIVE_CATS = expand(BASE_LIVE, 25, 1500)
+    MOVIE_CATS = expand(BASE_MOVIE, 75, 3000)
+    SERIES_CATS = expand(BASE_SERIES, 60, 1200)
+    LIVE_PER, MOVIE_PER, SERIES_PER = 25, 75, 60
+else:
+    LIVE_CATS, MOVIE_CATS, SERIES_CATS = BASE_LIVE, BASE_MOVIE, BASE_SERIES
+    LIVE_PER = MOVIE_PER = SERIES_PER = 6
+
+
+def streams(cats, prefix, kind, per=6):
     out = []
     n = 0
     for cid, name in cats:
-        for i in range(1, 7):
+        for i in range(1, per + 1):
             n += 1
             row = {"num": n, "name": f"{name} {i}", "stream_id": n, "stream_icon": "",
                    "category_id": cid, "container_extension": "mp4", "rating": "7.5"}
@@ -34,10 +66,42 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, *a):
         pass
 
+    def serve_media(self):
+        """Serves test.mp4 for every stream address, with Range support so the player can seek."""
+        path = os.path.join(MEDIA_DIR, "test.mp4")
+        if not os.path.exists(path):
+            self.send_error(404)
+            return
+        with open(path, "rb") as f:
+            data = f.read()
+        rng = self.headers.get("Range", "")
+        start, end = 0, len(data) - 1
+        m = re.match(r"bytes=(\d*)-(\d*)", rng or "")
+        if m:
+            if m.group(1):
+                start = int(m.group(1))
+            if m.group(2):
+                end = min(int(m.group(2)), len(data) - 1)
+            if start >= len(data):
+                self.send_error(416)
+                return
+            self.send_response(206)
+            self.send_header("Content-Range", f"bytes {start}-{end}/{len(data)}")
+        else:
+            self.send_response(200)
+        chunk = data[start:end + 1]
+        self.send_header("Content-Type", "video/mp4")
+        self.send_header("Accept-Ranges", "bytes")
+        self.send_header("Content-Length", str(len(chunk)))
+        self.end_headers()
+        self.wfile.write(chunk)
+
     def do_GET(self):
         u = urlparse(self.path)
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
         action = q.get("action", "")
+        if MEDIA_DIR and re.search(r"/(live|movie|series)/", u.path):
+            return self.serve_media()
         if u.path.endswith("player_api.php"):
             if not action:
                 body = {"user_info": {"username": q.get("username", ""), "password": q.get("password", ""),
@@ -52,11 +116,11 @@ class Handler(BaseHTTPRequestHandler):
             elif action == "get_series_categories":
                 body = [{"category_id": c, "category_name": n, "parent_id": 0} for c, n in SERIES_CATS]
             elif action == "get_live_streams":
-                body = streams(LIVE_CATS, "live", "live")
+                body = streams(LIVE_CATS, "live", "live", LIVE_PER)
             elif action == "get_vod_streams":
-                body = streams(MOVIE_CATS, "vod", "vod")
+                body = streams(MOVIE_CATS, "vod", "vod", MOVIE_PER)
             elif action == "get_series":
-                body = streams(SERIES_CATS, "series", "series")
+                body = streams(SERIES_CATS, "series", "series", SERIES_PER)
             elif action == "get_vod_info":
                 body = {"info": {"name": "فيلم تجريبي", "plot": "وصف", "movie_image": ""}, "movie_data": {}}
             elif action == "get_series_info":
