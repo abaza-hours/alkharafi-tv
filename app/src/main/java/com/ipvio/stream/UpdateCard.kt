@@ -79,16 +79,29 @@ fun UpdateCardHost() {
                 Phase.OFFLINE -> Text("Keine Verbindung. Prüfe das Netzwerk und versuche es erneut.", color = Tok.TextMid, fontSize = 14.sp)
                 Phase.ERROR -> Text(state.message, color = Tok.TextMid, fontSize = 14.sp)
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.weight(1f)) {
-                    ToggleRow("Automatisch nach Updates suchen", null, auto) { auto = it; AppUpdate.setAuto(ctx, it) }
-                }
+            // الخرافي TV: on a narrow (portrait phone) screen the switch and the buttons no longer fit in one row -
+            // the switch title was squeezed into a 20 dp column and wrapped letter by letter. Stacked there instead.
+            val narrow = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 600
+            val buttons: @Composable () -> Unit = {
                 when (UpdateCardLogic.primary(state.phase)) {
                     Action.SHOW_UPDATE -> PillButton("Update anzeigen", light = true) { AppUpdate.promptDismissed = false }
                     Action.RETRY -> PillButton("Erneut versuchen", light = true) { run++ }
                     Action.NONE -> {}
                 }
                 PillButton("Schließen") { closed = true }
+            }
+            if (narrow) {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    ToggleRow("Automatisch nach Updates suchen", null, auto) { auto = it; AppUpdate.setAuto(ctx, it) }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) { buttons() }
+                }
+            } else {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) {
+                        ToggleRow("Automatisch nach Updates suchen", null, auto) { auto = it; AppUpdate.setAuto(ctx, it) }
+                    }
+                    buttons()
+                }
             }
         }
     }
