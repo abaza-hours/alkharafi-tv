@@ -154,7 +154,9 @@ fun AddPlaylistScreen(onDone: () -> Unit) {
         // Left: the form
         Column(
             // Padding in the scroll area: the focused button is enlarged and must not be cut off
-            Modifier.weight(1.1f).fillMaxHeight().verticalScroll(rememberScrollState()).padding(if (compact) 6.dp else 10.dp),
+            // الخرافي TV: no fillMaxHeight here - the row centres this column vertically, so a short form sits in the
+            // middle of the screen instead of leaving a void under it (a long form still scrolls).
+            Modifier.weight(1.1f).verticalScroll(rememberScrollState()).padding(if (compact) 6.dp else 10.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             // الخرافي TV: the brand is a small line above the screen title, not a second title beside it
