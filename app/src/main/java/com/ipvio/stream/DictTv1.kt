@@ -2,9 +2,9 @@ package com.ipvio.stream
 
 // الخرافي TV: texts of the new start screen, the login and the layout setting (German source, English column).
 // The Arabic column lives in DictTv1Ar.kt and is registered next to this block in Lang.kt.
-val DictTv1 = Sprache¦Language
+val DictTv1 = """
+Sprache¦Language
 Leer heißt: die Sprache des Geräts. Die Auswahl gilt sofort für die ganze App.¦Empty means: the language of the device. The choice applies to the whole app at once.
-"""
 Anmelden¦Sign in
 Anderer Weg: M3U-Link oder Stalker-Portal¦Other way: M3U link or Stalker portal
 Sicherung einspielen¦Restore a backup

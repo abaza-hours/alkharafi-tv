@@ -1,9 +1,9 @@
 package com.ipvio.stream
 
 // الخرافي TV: Arabic column for DictTv1 (German source text ¦ Arabic text).
-val DictTv1Ar = Sprache¦اللغة
+val DictTv1Ar = """
+Sprache¦اللغة
 Leer heißt: die Sprache des Geräts. Die Auswahl gilt sofort für die ganze App.¦فارغ يعني: لغة الجهاز. الاختيار يُطبَّق على التطبيق كله فورًا.
-"""
 Anmelden¦تسجيل الدخول
 Anderer Weg: M3U-Link oder Stalker-Portal¦طريقة أخرى: رابط M3U أو بوابة Stalker
 Sicherung einspielen¦استعادة نسخة احتياطية
